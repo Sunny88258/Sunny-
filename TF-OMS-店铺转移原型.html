@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TF OMS · 店铺转移</title>
+<!-- app.css inlined -->
+<style>
+/* ══════════════════════════════════════════════════════════════
+   TF OMS 原型样式表 —— 完全本地，零外网依赖
+   替代 cdn.tailwindcss.com，实现原型实际用到的全部 class
+   ══════════════════════════════════════════════════════════════ */
+
+:root{
+  --primary-50:#e6f4ff; --primary-100:#bae0ff; --primary-200:#91caff; --primary-300:#69b1ff;
+  --primary-400:#4096ff; --primary-500:#1677ff; --primary-600:#0958d9; --primary-700:#003eb3;
+  --success-50:#f6ffed; --success-200:#b7eb8f; --success-500:#52c41a; --success-700:#389e0d;
+  --warning-50:#fffbe6; --warning-200:#ffe58f; --warning-500:#faad14; --warning-700:#d48806;
+  --danger-50:#fff2f0;  --danger-200:#ffccc7;  --danger-500:#ff4d4f;  --danger-700:#cf1322;
+  --nav:#1d2739;
+  --ink-900:rgba(0,0,0,.88); --ink-600:rgba(0,0,0,.65); --ink-400:rgba(0,0,0,.45); --ink-300:rgba(0,0,0,.25);
+  --line:#f0f0f0; --edge:#d9d9d9; --canvas:#f5f6f7;
+  --shadow-card:0 1px 2px 0 rgba(0,0,0,.03),0 1px 6px -1px rgba(0,0,0,.02);
+  --shadow-pop:0 6px 16px 0 rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12);
+}
+
+/* ─────────── reset ─────────── */
+*,*::before,*::after{box-sizing:border-box;border:0 solid var(--edge)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+h1,h2,h3,h4,p,figure{margin:0}
+ol,ul{margin:0;padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit;margin:0}
+button{background:none;cursor:pointer}
+table{border-collapse:collapse}
+img,svg{display:block;max-width:100%}
+[hidden]{display:none !important}
+
+/* ═══════════ 组件 ═══════════ */
+.btn,.btn-primary,.btn-danger,.btn-dis{
+  display:inline-flex;align-items:center;justify-content:center;gap:.375rem;
+  height:2rem;padding:0 1rem;border-radius:.25rem;border:1px solid var(--edge);
+  background:#fff;font-size:.875rem;color:var(--ink-900);white-space:nowrap;
+  cursor:pointer;transition:color .15s,background-color .15s,border-color .15s;
+}
+.btn:hover{color:var(--primary-500);border-color:var(--primary-500)}
+.btn-primary{border-color:var(--primary-500);background:var(--primary-500);color:#fff}
+.btn-primary:hover{background:var(--primary-400);border-color:var(--primary-400)}
+.btn-danger{border-color:var(--danger-500);background:var(--danger-500);color:#fff}
+.btn-danger:hover{background:rgba(255,77,79,.85);border-color:rgba(255,77,79,.85)}
+.btn-dis{background:#f5f5f5;color:var(--ink-300);cursor:not-allowed}
+.btn-sm{height:1.75rem;padding:0 .75rem;font-size:13px}
+.btn-link{display:inline-flex;align-items:center;gap:.25rem;font-size:.875rem;color:var(--primary-500);cursor:pointer;transition:color .15s}
+.btn-link:hover{color:var(--primary-400)}
+.btn-icon{width:1.75rem;height:1.75rem;display:grid;place-items:center;border-radius:.25rem;color:var(--ink-400);cursor:pointer;transition:background-color .15s,color .15s}
+.btn-icon:hover{background:var(--primary-50);color:var(--primary-500)}
+
+.inp{height:2rem;width:100%;border-radius:.25rem;border:1px solid var(--edge);padding:0 .75rem;
+  font-size:.875rem;color:var(--ink-900);outline:none;transition:border-color .15s,box-shadow .15s;background:#fff}
+.inp::placeholder{color:var(--ink-300)}
+.inp:focus{border-color:var(--primary-500);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+textarea.inp{height:auto;padding:.5rem .75rem;resize:none}
+.sel{height:2rem;width:100%;border-radius:.25rem;border:1px solid var(--edge);background:#fff;
+  padding:0 1.75rem 0 .625rem;font-size:.875rem;color:var(--ink-900);outline:none;cursor:pointer;
+  appearance:none;-webkit-appearance:none;transition:border-color .15s;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23bfbfbf'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;background-size:16px}
+.sel:focus{border-color:var(--primary-500)}
+.lbl{display:block;margin-bottom:.375rem;font-size:.875rem;color:var(--ink-600)}
+.lbl-req::before{content:'*';color:var(--danger-500);margin-right:.25rem}
+
+.nv{height:100%;padding:0 .875rem;display:flex;align-items:center;font-size:13px;
+  color:rgba(255,255,255,.7);white-space:nowrap;cursor:pointer;transition:color .15s,background-color .15s}
+.nv:hover{color:#fff;background:rgba(255,255,255,.05)}
+.nv-on,.nv-on:hover{background:var(--primary-500);color:#fff}
+
+.wt{display:flex;align-items:center;gap:.375rem;height:2rem;padding:0 .75rem;
+  border-radius:.25rem .25rem 0 0;font-size:13px;color:var(--ink-600);white-space:nowrap;
+  cursor:pointer;border:1px solid transparent}
+.wt:hover{color:var(--primary-500)}
+.wt-on{color:var(--primary-600);border-color:var(--line);border-bottom-color:#fff;background:#fff;position:relative}
+.wt-on::after{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--primary-500)}
+
+.card{background:#fff;border-radius:.25rem;box-shadow:var(--shadow-card)}
+.card-title{display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;height:3.5rem;border-bottom:1px solid var(--line)}
+
+.tbl{width:100%;font-size:13px;border-collapse:collapse}
+.tbl thead th{position:sticky;top:0;z-index:10;background:#fafafa;text-align:left;font-weight:500;
+  color:var(--ink-900);padding:.75rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tbody td{padding:.75rem;border-bottom:1px solid var(--line);color:var(--ink-900);vertical-align:top}
+.tbl tbody tr:hover td{background:rgba(230,244,255,.5)}
+
+.tag{display:inline-flex;align-items:center;gap:.25rem;height:22px;padding:0 .5rem;
+  border-radius:.25rem;font-size:.75rem;border:1px solid transparent;white-space:nowrap}
+.tag-default{background:#fafafa;border-color:var(--edge);color:var(--ink-600)}
+.tag-info{background:var(--primary-50);border-color:var(--primary-200);color:var(--primary-600)}
+.tag-success{background:var(--success-50);border-color:var(--success-200);color:var(--success-700)}
+.tag-warning{background:var(--warning-50);border-color:var(--warning-200);color:var(--warning-700)}
+.tag-danger{background:var(--danger-50);border-color:var(--danger-200);color:var(--danger-700)}
+
+.desc-l{padding:.75rem 1rem .75rem 0;font-size:.875rem;color:var(--ink-400);width:8rem;vertical-align:top}
+.desc-v{padding:.75rem 2rem .75rem 0;font-size:.875rem;color:var(--ink-900);vertical-align:top}
+
+.tab{position:relative;height:2.5rem;padding:0 .25rem;margin-right:1.5rem;font-size:.875rem;color:var(--ink-600);cursor:pointer}
+.tab:hover{color:var(--primary-500)}
+.tab-on{color:var(--primary-600);font-weight:500}
+.tab-on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary-500)}
+
+.plat{display:flex;align-items:center;justify-content:space-between;padding:0 1rem;height:2.75rem;
+  font-size:.875rem;cursor:pointer;border-left:2px solid transparent;transition:background-color .15s}
+.plat:hover{background:rgba(230,244,255,.6)}
+.plat-on{background:var(--primary-50);border-left-color:var(--primary-500);color:var(--primary-600);font-weight:500}
+
+.stat{border-radius:.25rem;border:1px solid var(--line);background:#fafafa;padding:.75rem 1rem}
+
+.swx{position:relative;width:44px;height:22px;border-radius:9999px;transition:background-color .2s;cursor:pointer;flex-shrink:0}
+.swx i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:9999px;background:#fff;
+  transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.swx-on{background:var(--primary-500)} .swx-on i{left:24px}
+.swx-off{background:#bfbfbf}
+.swx-lock{cursor:not-allowed;opacity:.5}
+
+.vbtn{flex:1 1 0%;border-radius:.25rem;border:1px solid var(--edge);background:#fff;
+  padding:.75rem 1rem;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s;text-align:left}
+.vbtn:hover{border-color:var(--primary-300)}
+.vbtn-on{border-color:var(--primary-500);background:var(--primary-50);box-shadow:0 0 0 1px var(--primary-500)}
+
+.no-sb::-webkit-scrollbar{display:none}
+
+/* ═══════════ 转移向导专用组件 ═══════════ */
+/* 页头 */
+.wz-head{padding:20px 24px;border-bottom:1px solid var(--line)}
+.wz-title{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:26px}
+.wz-meta{margin-top:6px;font-size:13px;color:var(--ink-400);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wz-meta b{font-weight:500;color:var(--ink-600)}
+.wz-meta i{font-style:normal;color:var(--ink-300)}
+
+/* 步骤条 · 箭头分段式（横向不带编号，编号留给竖向子步骤） */
+.chev{display:flex;padding:16px 24px;gap:3px}
+.chev-s{flex:1;padding:11px 16px 11px 28px;font-size:14px;text-align:center;white-space:nowrap;
+  background:#f3f4f7;color:var(--ink-300);
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)}
+.chev-s:first-child{padding-left:16px;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)}
+.chev-s:last-child{clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%)}
+.chev-on{background:var(--primary-500);color:#fff;font-weight:600}
+.chev-done{background:var(--success-50);color:var(--success-700)}
+.chev-done::before{content:'✓';margin-right:6px;font-weight:700}
+
+/* 旧步骤条（保留给 variants.html） */
+.wz-steps{display:flex;align-items:center;gap:16px;padding:20px 24px 22px}
+.wz-step{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.wz-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:600;flex:none;transition:.2s}
+.wz-dot-on{background:var(--primary-500);color:#fff;box-shadow:0 0 0 4px var(--primary-50)}
+.wz-dot-done{background:var(--success-500);color:#fff}
+.wz-dot-idle{background:#fff;color:var(--ink-300);border:1px solid var(--edge)}
+.wz-label{font-size:14px}
+.wz-label-on{color:var(--ink-900);font-weight:600}
+.wz-label-done{color:var(--ink-600)}
+.wz-label-idle{color:var(--ink-300)}
+.wz-line{flex:1;height:1px;background:var(--edge)}
+.wz-line-done{background:var(--success-200)}
+
+/* 子步骤卡 */
+.substep{border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}
+.substep-head{display:flex;align-items:center;gap:12px;padding:16px 20px}
+.substep-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;font-weight:600;flex:none}
+.substep-n-on{background:var(--primary-500);color:#fff}
+.substep-n-done{background:var(--success-500);color:#fff}
+.substep-t{font-size:15px;font-weight:600;line-height:22px}
+.substep-d{font-size:13px;color:var(--ink-400);margin-top:2px;line-height:20px}
+.substep-body{border-top:1px solid var(--line);padding:20px}
+/* 两个子步骤之间的分隔：通栏细线，出血到卡片边缘 */
+.substep-sep{height:1px;background:var(--line);margin:8px -24px}
+
+/* 业务行 */
+.bizrow{display:flex;align-items:center;gap:16px;padding:14px 20px}
+.bizrow + .bizrow{border-top:1px solid var(--line)}
+/* 需处理行：整行淡红底，替代原来的左侧红色竖条 */
+.bizrow-act{background:rgba(255,242,240,.55)}
+.bizrow-ok{background:rgba(246,255,237,.5)}
+.bizrow-t{font-size:14px;font-weight:500;color:var(--ink-900);line-height:20px}
+.bizrow-d{font-size:13px;color:var(--ink-400);margin-top:3px;line-height:20px}
+.bizrow-n{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:24px}
+.bizrow-u{font-size:12px;color:var(--ink-400);margin-left:3px}
+.rail-block{border-left-color:var(--danger-500)}
+.rail-ok{border-left-color:var(--success-500)}
+
+/* ── 处理标记 ──
+   静态项 = 微倾的盖章；可点击项 = 端正的胶囊 + 箭头。
+   用「倾斜与否」区分能不能点。 */
+.stamp{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;
+  border:1.5px solid currentColor;border-radius:4px;
+  font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap;
+  transform:rotate(-3deg);opacity:.72}
+.stamp-none{color:var(--ink-300)}
+.stamp-done{color:var(--success-500);opacity:.9}
+
+.mark-todo{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 10px 0 13px;
+  border-radius:15px;border:1px solid var(--danger-200);background:var(--danger-50);
+  color:var(--danger-700);font-size:13px;font-weight:600;white-space:nowrap;
+  cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+.mark-todo::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--danger-500);
+  box-shadow:0 0 0 3px rgba(255,77,79,.16)}
+.mark-todo::after{content:'›';font-size:17px;font-weight:700;line-height:1;opacity:.5;margin-top:-2px}
+.mark-todo:hover{background:#ffe7e4;border-color:var(--danger-500);
+  box-shadow:0 2px 8px rgba(255,77,79,.2);transform:translateY(-1px)}
+.mark-todo:hover::after{opacity:.9}
+.mark-todo:active{transform:translateY(0)}
+.mark-todo:focus-visible{outline:2px solid var(--danger-500);outline-offset:2px}
+
+/* 说明行图标：统一一种样式，只作「这是说明」的标记；
+   紧急度由右侧「待处理」标记承担，图标不再分色 */
+.bizrow-i{display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:50%;font-size:11px;font-weight:700;
+  flex:none;margin-right:6px;position:relative;top:2px;line-height:1;
+  border:1px solid var(--edge);color:var(--ink-400);background:#fff}
+.i-act{background:var(--danger-500);color:#fff;border-color:var(--danger-500)}
+.i-done{border-color:var(--success-200);color:var(--success-700);background:var(--success-50)}
+
+/* 无边框状态片 —— 比 .tag 更安静 */
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:3px;
+  font-size:12px;white-space:nowrap;font-weight:500}
+.chip-auto{background:var(--primary-50);color:var(--primary-600)}
+.chip-warn{background:var(--warning-50);color:var(--warning-700)}
+.chip-block{background:var(--danger-50);color:var(--danger-700)}
+.chip-ok{background:var(--success-50);color:var(--success-700)}
+
+/* 提示条 */
+.note{display:flex;gap:10px;padding:12px 16px;border-radius:4px;font-size:13px;line-height:21px}
+.note-info{background:#f7fafd;border:1px solid #e3edf7;color:var(--ink-600)}
+.note-alert{background:var(--danger-50);border:1px solid var(--danger-200);color:var(--danger-700)}
+.note i{font-style:normal;flex:none;line-height:21px}
+
+/* 表单区 */
+.fld{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;max-width:560px}
+.fld-l{width:88px;flex:none;text-align:right;font-size:14px;color:var(--ink-600);
+  line-height:32px}
+.fld-l::before{content:'*';color:var(--danger-500);margin-right:4px}
+.fld-h{margin-top:6px;font-size:12px;color:var(--ink-300);line-height:18px}
+
+/* ── 第三步：完成页过渡期提示 ── */
+.s3-note{max-width:560px;margin:28px auto 0;border:1px solid var(--warning-200);
+  background:var(--warning-50);border-radius:4px;padding:16px 18px}
+.s3-note-t{display:flex;gap:8px;font-size:14px;font-weight:600;color:var(--warning-700);line-height:22px}
+.s3-note-t i{font-style:normal;flex:none}
+.s3-note-l{margin-top:10px;padding-left:22px}
+.s3-note-i{display:flex;gap:8px;font-size:13px;color:var(--ink-600);line-height:21px}
+.s3-note-i + .s3-note-i{margin-top:5px}
+.s3-note-i b{flex:none;font-weight:500;color:var(--warning-700);width:62px}
+
+/* ── 第二步：验证新账号（窄卡居中）── */
+.s2-narrow{max-width:440px;margin:0 auto;padding:44px 0 48px}
+.s2-t{font-size:17px;font-weight:600;text-align:center;line-height:25px}
+.s2-d{font-size:13px;color:var(--ink-400);text-align:center;margin:8px 0 28px;line-height:20px}
+.s2-f{margin-bottom:18px}
+.s2-l{display:block;font-size:13px;color:var(--ink-600);margin-bottom:7px}
+.s2-l::before{content:'*';color:var(--danger-500);margin-right:4px}
+/* 固定在视口底部的操作条（向导各步共用） */
+.page-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;justify-content:center;gap:12px;padding:14px 24px;
+  background:#fff;border-top:1px solid var(--line);
+  box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+/* 为固定操作条预留高度，避免遮住正文末尾 */
+.has-foot{padding-bottom:72px}
+
+/* ═══════════ 订单管理：卡片式订单行 ═══════════ */
+.ordhead{display:flex;align-items:center;background:#fafafa;border-bottom:1px solid var(--line);
+  font-size:12px;font-weight:500;color:var(--ink-900);padding:0 12px;height:44px}
+.ordhead > div{padding:0 6px;flex:none}
+.ordcard{border:1px solid var(--line);border-radius:4px;margin:12px;overflow:hidden}
+.ordcard-h{display:flex;align-items:center;gap:32px;background:#f7f9fc;padding:9px 16px;
+  font-size:13px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ordcard-h .lb{color:var(--ink-400)}
+.ordcard-alert{padding:9px 16px;background:var(--danger-50);border-bottom:1px solid var(--danger-200);
+  font-size:13px;line-height:22px;color:var(--danger-700)}
+.ordcard-alert .dot{color:var(--danger-500);margin-right:6px}
+.ordcard-b{display:flex;align-items:stretch;padding:0 12px}
+.ordcard-b > div{padding:14px 6px;flex:none;font-size:13px;line-height:21px}
+.ordcard-f{display:flex;gap:40px;padding:10px 16px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--ink-600)}
+.ordcard-f .lb{color:var(--ink-400)}
+.ordthumb{width:56px;height:56px;border:1px solid var(--line);border-radius:3px;flex:none;
+  background:#fafafa;display:grid;place-items:center;font-size:22px}
+.ordempty{padding:72px 0;text-align:center;color:var(--ink-300)}
+.ordempty-ico{font-size:52px;opacity:.28;margin-bottom:10px}
+
+
+/* 补充工具类 */
+.w-12{width:3rem} .w-16{width:4rem} .w-36{width:9rem} .w-48{width:12rem}
+.h-8{height:2rem} .h-px-2{height:2px}
+.pl-2{padding-left:.5rem} .pl-4{padding-left:1rem} .pl-8{padding-left:2rem}
+.pr-2{padding-right:.5rem} .px-2{padding-left:.5rem;padding-right:.5rem}
+.py-7{padding-top:1.75rem;padding-bottom:1.75rem}
+.mt-3{margin-top:.75rem} .mt-5{margin-top:1.25rem} .mt-10{margin-top:2.5rem}
+.mb-8{margin-bottom:2rem} .mb-10{margin-bottom:2.5rem}
+.ml-3{margin-left:.75rem} .ml-4{margin-left:1rem} .ml-6{margin-left:1.5rem}
+.mx-1{margin-left:.25rem;margin-right:.25rem} .mx-2{margin-left:.5rem;margin-right:.5rem}
+.mr-1{margin-right:.25rem} .mr-2{margin-right:.5rem}
+.gap-5{gap:1.25rem} .gap-6{gap:1.5rem} .gap-x-3{column-gap:.75rem} .gap-y-2{row-gap:.5rem}
+.text-\[15px\]{font-size:15px} .text-\[22px\]{font-size:22px}
+.leading-relaxed{line-height:1.625}
+.inline-block{display:inline-block}
+.bg-success-50\/60{background-color:rgba(246,255,237,.6)}
+.bg-danger-50\/60{background-color:rgba(255,242,240,.6)}
+.border-l-2{border-left-width:2px;border-left-style:solid}
+.border-l-3{border-left-width:3px;border-left-style:solid}
+.line-through{text-decoration:line-through}
+.select-none{user-select:none}
+.hover\:bg-\[\#fafafa\]:hover{background-color:#fafafa}
+
+/* ═══════════ 布局 ═══════════ */
+.block{display:block} .inline-flex{display:inline-flex} .flex{display:flex}
+.grid{display:grid} .table{display:table} .hidden{display:none}
+.flex-col{flex-direction:column} .flex-wrap{flex-wrap:wrap}
+.flex-1{flex:1 1 0%} .shrink-0{flex-shrink:0}
+.items-center{align-items:center} .items-start{align-items:flex-start}
+.items-end{align-items:flex-end} .items-baseline{align-items:baseline}
+.justify-center{justify-content:center} .justify-between{justify-content:space-between}
+.justify-end{justify-content:flex-end}
+.self-start{align-self:flex-start}
+.place-items-center{place-items:center}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.col-span-2{grid-column:span 2/span 2}
+.static{position:static} .relative{position:relative} .absolute{position:absolute}
+.fixed{position:fixed} .sticky{position:sticky}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.inset-x-0{left:0;right:0}
+.top-0{top:0} .top-7{top:1.75rem} .top-12{top:3rem} .top-20{top:5rem}
+.top-24{top:6rem} .top-28{top:7rem} .top-32{top:8rem} .top-1\.5{top:.375rem}
+.-top-1\.5{top:-.375rem} .-top-px{top:-1px}
+.right-0{right:0} .-right-2{right:-.5rem}
+.bottom-0{bottom:0} .-bottom-px{bottom:-1px}
+.left-0{left:0} .left-1\/2{left:50%} .-left-\[5px\]{left:-5px}
+.z-10{z-index:10} .z-30{z-index:30} .z-40{z-index:40} .z-50{z-index:50}
+.z-\[55\]{z-index:55} .z-\[60\]{z-index:60}
+.-translate-x-1\/2{transform:translateX(-50%)}
+.overflow-auto{overflow:auto} .overflow-x-auto{overflow-x:auto}
+.pointer-events-none{pointer-events:none}
+.mx-auto{margin-left:auto;margin-right:auto}
+.divide-y>*+*{border-top:1px solid var(--edge)}
+.divide-line>*+*{border-top-color:var(--line)}
+.space-y-3>*+*{margin-top:.75rem}
+.space-y-4>*+*{margin-top:1rem}
+.space-y-5>*+*{margin-top:1.25rem}
+
+/* ─────────── 尺寸 ─────────── */
+.w-px{width:1px} .w-1\.5{width:.375rem} .w-2\.5{width:.625rem}
+.w-5{width:1.25rem} .w-6{width:1.5rem} .w-7{width:1.75rem} .w-8{width:2rem}
+.w-10{width:2.5rem} .w-14{width:3.5rem} .w-20{width:5rem} .w-24{width:6rem}
+.w-28{width:7rem} .w-32{width:8rem} .w-40{width:10rem} .w-44{width:11rem}
+.w-96{width:24rem} .w-full{width:100%}
+.w-\[190px\]{width:190px} .w-\[220px\]{width:220px} .w-\[480px\]{width:480px}
+.w-\[520px\]{width:520px} .w-\[560px\]{width:560px} .w-\[600px\]{width:600px}
+.w-\[720px\]{width:720px}
+.min-w-0{min-width:0} .min-w-\[16px\]{min-width:16px} .min-w-\[1280px\]{min-width:1280px}
+.max-w-\[190px\]{max-width:190px} .max-w-\[220px\]{max-width:220px}
+.max-w-\[560px\]{max-width:560px} .max-w-\[640px\]{max-width:640px}
+.max-w-\[720px\]{max-width:720px} .max-w-\[860px\]{max-width:860px}
+.h-px{height:1px} .h-1\.5{height:.375rem} .h-2\.5{height:.625rem}
+.h-4{height:1rem} .h-5{height:1.25rem} .h-6{height:1.5rem} .h-7{height:1.75rem}
+.h-9{height:2.25rem} .h-10{height:2.5rem} .h-11{height:2.75rem} .h-12{height:3rem}
+.h-14{height:3.5rem} .h-16{height:4rem} .h-24{height:6rem} .h-full{height:100%}
+.min-h-0{min-height:0}
+.max-h-\[calc\(100vh-160px\)\]{max-height:calc(100vh - 160px)}
+.max-h-\[calc\(100vh-400px\)\]{max-height:calc(100vh - 400px)}
+
+/* ─────────── 间距 ─────────── */
+.gap-0\.5{gap:.125rem} .gap-1{gap:.25rem} .gap-1\.5{gap:.375rem} .gap-2{gap:.5rem}
+.gap-2\.5{gap:.625rem} .gap-3{gap:.75rem} .gap-4{gap:1rem} .gap-8{gap:2rem}
+.p-4{padding:1rem} .p-5{padding:1.25rem} .p-6{padding:1.5rem} .p-16{padding:4rem}
+.px-1{padding-left:.25rem;padding-right:.25rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.px-8{padding-left:2rem;padding-right:2rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+.py-2{padding-top:.5rem;padding-bottom:.5rem}
+.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.py-5{padding-top:1.25rem;padding-bottom:1.25rem}
+.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+.py-12{padding-top:3rem;padding-bottom:3rem}
+.py-16{padding-top:4rem;padding-bottom:4rem}
+.pt-1{padding-top:.25rem} .pt-4{padding-top:1rem} .pt-5{padding-top:1.25rem}
+.pt-\[84px\]{padding-top:84px}
+.pb-1{padding-bottom:.25rem} .pb-4{padding-bottom:1rem}
+.pb-6{padding-bottom:1.5rem} .pb-7{padding-bottom:1.75rem}
+.pl-5{padding-left:1.25rem} .pl-6{padding-left:1.5rem} .pl-7{padding-left:1.75rem}
+.pr-3{padding-right:.75rem} .pr-4{padding-right:1rem} .pr-8{padding-right:2rem}
+.m-4{margin:1rem}
+.mb-1{margin-bottom:.25rem} .mb-1\.5{margin-bottom:.375rem} .mb-2{margin-bottom:.5rem}
+.mb-2\.5{margin-bottom:.625rem} .mb-3{margin-bottom:.75rem} .mb-4{margin-bottom:1rem}
+.mb-5{margin-bottom:1.25rem} .mb-6{margin-bottom:1.5rem} .mb-7{margin-bottom:1.75rem}
+.\!mb-0{margin-bottom:0 !important}
+.mt-0\.5{margin-top:.125rem} .mt-1{margin-top:.25rem} .mt-1\.5{margin-top:.375rem}
+.mt-2{margin-top:.5rem} .mt-2\.5{margin-top:.625rem} .mt-4{margin-top:1rem}
+.mt-6{margin-top:1.5rem} .mt-8{margin-top:2rem}
+.ml-1{margin-left:.25rem} .ml-1\.5{margin-left:.375rem} .ml-2{margin-left:.5rem}
+.ml-24{margin-left:6rem} .ml-28{margin-left:7rem} .ml-auto{margin-left:auto}
+.my-1{margin-top:.25rem;margin-bottom:.25rem}
+.my-2{margin-top:.5rem;margin-bottom:.5rem}
+
+/* ─────────── 字体 ─────────── */
+.font-sans{font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif}
+.font-normal{font-weight:400} .font-medium{font-weight:500}
+.font-semibold{font-weight:600} .font-bold{font-weight:700}
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-\[10px\]{font-size:10px} .text-\[11px\]{font-size:11px}
+.text-\[12px\]{font-size:12px} .text-\[13px\]{font-size:13px} .text-\[19px\]{font-size:19px}
+.leading-4{line-height:1rem} .leading-5{line-height:1.25rem}
+.leading-6{line-height:1.5rem} .leading-7{line-height:1.75rem}
+.tracking-tight{letter-spacing:-.025em}
+.text-left{text-align:left} .text-center{text-align:center} .text-right{text-align:right}
+.tabular-nums{font-variant-numeric:tabular-nums}
+.whitespace-nowrap{white-space:nowrap} .whitespace-normal{white-space:normal}
+.break-all{word-break:break-all}
+.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.align-top{vertical-align:top} .align-middle{vertical-align:middle}
+
+/* ─────────── 颜色：文字 ─────────── */
+.text-white{color:#fff}
+.text-white\/80{color:rgba(255,255,255,.8)} .text-white\/90{color:rgba(255,255,255,.9)}
+.text-cyan-300{color:#67e8f9}
+.text-ink-900{color:var(--ink-900)} .text-ink-600{color:var(--ink-600)}
+.text-ink-400{color:var(--ink-400)} .text-ink-300{color:var(--ink-300)}
+.text-primary-500{color:var(--primary-500)} .text-primary-600{color:var(--primary-600)}
+.\!text-primary-500{color:var(--primary-500) !important}
+.text-success-500{color:var(--success-500)} .text-success-700{color:var(--success-700)}
+.text-warning-500{color:var(--warning-500)} .text-warning-700{color:var(--warning-700)}
+.text-danger-500{color:var(--danger-500)} .text-danger-700{color:var(--danger-700)}
+
+/* ─────────── 颜色：背景 ─────────── */
+.bg-white{background-color:#fff}
+.bg-white\/20{background-color:rgba(255,255,255,.2)}
+.bg-black\/45{background-color:rgba(0,0,0,.45)}
+.bg-\[\#fafafa\]{background-color:#fafafa} .bg-\[\#f5f5f5\]{background-color:#f5f5f5}
+.bg-canvas{background-color:var(--canvas)} .bg-nav{background-color:var(--nav)}
+.bg-edge{background-color:var(--edge)} .bg-line{background-color:var(--line)}
+.bg-primary-50{background-color:var(--primary-50)} .bg-primary-500{background-color:var(--primary-500)}
+.\!bg-danger-500{background-color:var(--danger-500) !important}
+.bg-success-50{background-color:var(--success-50)} .bg-success-200{background-color:var(--success-200)}
+.bg-success-500{background-color:var(--success-500)}
+.bg-warning-50{background-color:var(--warning-50)} .bg-warning-500{background-color:var(--warning-500)}
+.bg-danger-50{background-color:var(--danger-50)} .bg-danger-500{background-color:var(--danger-500)}
+.bg-primary-50\/50{background-color:rgba(230,244,255,.5)}
+
+/* ─────────── 边框 ─────────── */
+.border{border-width:1px;border-style:solid}
+.border-t{border-top-width:1px;border-top-style:solid}
+.border-b{border-bottom-width:1px;border-bottom-style:solid}
+.border-l{border-left-width:1px;border-left-style:solid}
+.border-r{border-right-width:1px;border-right-style:solid}
+.border-line{border-color:var(--line)} .border-edge{border-color:var(--edge)}
+.border-transparent{border-color:transparent}
+.border-b-white{border-bottom-color:#fff}
+.border-primary-200{border-color:var(--primary-200)} .border-primary-500{border-color:var(--primary-500)}
+.\!border-danger-500{border-color:var(--danger-500) !important}
+.border-success-200{border-color:var(--success-200)} .border-success-500{border-color:var(--success-500)}
+.border-warning-200{border-color:var(--warning-200)} .border-warning-500{border-color:var(--warning-500)}
+.border-danger-200{border-color:var(--danger-200)} .border-danger-500{border-color:var(--danger-500)}
+.border-dashed{border-style:dashed}
+.rounded{border-radius:.25rem} .rounded-t{border-radius:.25rem .25rem 0 0}
+.rounded-full{border-radius:9999px}
+
+/* ─────────── 效果 ─────────── */
+.shadow-card{box-shadow:var(--shadow-card)} .shadow-pop{box-shadow:var(--shadow-pop)}
+.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1)}
+.opacity-30{opacity:.3} .opacity-60{opacity:.6}
+.cursor-pointer{cursor:pointer} .cursor-not-allowed{cursor:not-allowed}
+.transition-colors{transition:color .15s,background-color .15s,border-color .15s}
+.transition-all{transition:all .15s}
+.transition-opacity{transition:opacity .3s}
+.accent-primary-500{accent-color:var(--primary-500)}
+.ring-1{box-shadow:0 0 0 1px var(--primary-500)}
+
+/* ─────────── hover ─────────── */
+.hover\:bg-primary-50:hover{background-color:var(--primary-50)}
+.hover\:\!bg-primary-100:hover{background-color:var(--primary-100) !important}
+.hover\:\!bg-danger-500\/85:hover{background-color:rgba(255,77,79,.85) !important}
+.hover\:text-white:hover{color:#fff}
+.hover\:text-ink-900:hover{color:var(--ink-900)}
+.hover\:text-primary-500:hover{color:var(--primary-500)}
+.hover\:border-primary-500:hover{border-color:var(--primary-500)}
+.hover\:border-primary-300:hover{border-color:var(--primary-300)}
+
+</style>
+<!-- /app.css -->
+</head>
+<body class="bg-canvas text-ink-900 font-sans text-sm antialiased min-w-[1280px]">
+
+<!-- ══════════ 一级导航 ══════════ -->
+<header class="fixed top-0 inset-x-0 h-12 bg-nav z-40 flex items-center">
+  <div class="flex items-center gap-1.5 pl-5 pr-3 shrink-0">
+    <span class="text-[19px] font-bold tracking-tight text-cyan-300">TF</span>
+    <span class="text-[19px] font-semibold text-white">OMS</span>
+  </div>
+  <nav class="flex h-full flex-1 min-w-0 overflow-x-auto no-sb" id="topnav"></nav>
+  <div class="flex items-center gap-4 px-5 shrink-0 text-white/80 text-[13px]">
+    <div class="relative">
+      <div class="flex items-center gap-1 cursor-pointer hover:text-white" onclick="toggleLang(event)">
+        <span id="lang-cur">简体中文</span><span class="text-[10px]">▾</span>
+      </div>
+      <div class="hidden absolute right-0 top-7 w-32 bg-white rounded shadow-pop py-1 text-ink-900 z-50" id="langmenu">
+        <div class="px-3 py-1.5 text-[13px] cursor-pointer hover:bg-primary-50" onclick="setLang('zh')">简体中文</div>
+        <div class="px-3 py-1.5 text-[13px] cursor-pointer hover:bg-primary-50" onclick="setLang('pt')">Português</div>
+      </div>
+    </div>
+    <div class="relative cursor-pointer hover:text-white" onclick="toast(t('msg.nomsg'))">
+      <span class="text-base">🔔</span>
+      <span class="absolute -top-1.5 -right-2 h-4 min-w-[16px] px-1 rounded-full bg-danger-500 text-white text-[10px] leading-4 text-center">99</span>
+    </div>
+    <span class="text-white/90" data-i18n="user.name">oms_001</span>
+    <div class="w-6 h-6 rounded-full bg-white/20 grid place-items-center text-[11px]">👤</div>
+  </div>
+</header>
+
+<!-- ══════════ 工作区标签页 ══════════ -->
+<div class="fixed top-12 inset-x-0 h-9 bg-[#fafafa] border-b border-line z-30 flex items-end px-3">
+  <div class="flex items-end gap-0.5 flex-1 min-w-0 overflow-x-auto no-sb" id="wtabs"></div>
+  <div class="w-8 h-9 grid place-items-center text-ink-400 cursor-pointer hover:text-ink-900" onclick="closeAllTabs()">✕</div>
+</div>
+
+<main class="pt-[84px] px-4 pb-4">
+
+  <!-- ───────────── 首页 ───────────── -->
+  <section data-page="home">
+    <div class="grid grid-cols-4 gap-4 mb-4">
+      <div class="card p-5"><div class="text-ink-400 text-[13px]" data-i18n="kpi.shop">授权店铺</div><div class="mt-2 text-2xl font-semibold tabular-nums">6</div></div>
+      <div class="card p-5"><div class="text-ink-400 text-[13px]" data-i18n="kpi.migrating">过渡期店铺</div><div class="mt-2 text-2xl font-semibold tabular-nums text-warning-700">1</div></div>
+      <div class="card p-5"><div class="text-ink-400 text-[13px]" data-i18n="kpi.mirror">已迁出订单</div><div class="mt-2 text-2xl font-semibold tabular-nums">128</div></div>
+      <div class="card p-5"><div class="text-ink-400 text-[13px]" data-i18n="kpi.expired">授权异常</div><div class="mt-2 text-2xl font-semibold tabular-nums text-danger-500">1</div></div>
+    </div>
+    <div class="card p-16 text-center text-ink-400" data-i18n="home.tip">本原型聚焦「切换 OMS 账号」，请从顶部「设置」进入店铺授权</div>
+  </section>
+
+  <!-- ───────────── 店铺授权 ───────────── -->
+  <section data-page="auth" hidden>
+    <div class="flex gap-3">
+      <!-- 左：平台列表 -->
+      <div class="card w-[220px] shrink-0 self-start">
+        <div class="px-4 h-12 flex items-center border-b border-line font-medium" data-i18n="auth.platlist">平台列表</div>
+        <div id="platlist" class="py-1"></div>
+      </div>
+      <!-- 右：主体 -->
+      <div class="flex-1 min-w-0 space-y-3">
+        <div class="card p-4">
+          <div class="grid grid-cols-4 gap-3">
+            <input class="inp" data-i18n-ph="ph.shopname" placeholder="店铺名称">
+            <select class="sel" id="f-site"></select>
+            <select class="sel" id="f-auth"></select>
+            <select class="sel" id="f-state"></select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex items-center gap-2 px-5 h-14 border-b border-line">
+            <span class="text-ink-600 text-[13px]"><span data-i18n="auth.selected">已选</span>：<span id="sel-n" class="tabular-nums">0</span></span>
+            <button class="btn-primary ml-1" onclick="toast(t('msg.na'))" data-i18n="btn.addauth">新增授权</button>
+            <button class="btn" onclick="toast(t('msg.na'))" data-i18n="btn.del">删除</button>
+            <button class="btn" onclick="toast(t('msg.na'))" data-i18n="btn.enable">启用</button>
+            <button class="btn" onclick="toast(t('msg.na'))" data-i18n="btn.disable">停用</button>
+          </div>
+          <div class="overflow-auto">
+            <table class="tbl">
+              <thead><tr>
+                <th class="w-10"><input type="checkbox" class="accent-primary-500" onclick="toggleAll(this)"></th>
+                <th data-i18n="col.shopname">店铺名称</th>
+                <th data-i18n="col.platshop">平台店铺名称</th>
+                <th data-i18n="col.platid">平台店铺ID</th>
+                <th data-i18n="col.site">站点</th>
+                <th data-i18n="col.authst">授权状态</th>
+                <th data-i18n="col.state">状态</th>
+                <th data-i18n="col.time">时间</th>
+                <th class="w-32" data-i18n="col.action">操作</th>
+              </tr></thead>
+              <tbody id="tb-shop"></tbody>
+            </table>
+          </div>
+          <div class="flex items-center gap-3 px-5 h-14 text-[13px] justify-end">
+            <span class="text-ink-600" id="shop-total"></span>
+            <select class="sel w-24"><option data-i18n-opt="pg.size">10条/页</option></select>
+            <div class="flex items-center gap-1">
+              <button class="btn btn-sm">‹</button><button class="btn-primary btn-sm">1</button><button class="btn btn-sm">›</button>
+            </div>
+            <span class="text-ink-600" data-i18n="pg.goto">前往</span>
+            <input class="inp w-14 text-center" value="1">
+            <span class="text-ink-600" data-i18n="pg.page">页</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 切换 OMS 账号 向导 ───────────── -->
+  <section data-page="migrate" hidden>
+    <div class="card mb-3">
+      <div class="wz-head">
+        <div class="flex items-start gap-3">
+          <button class="btn btn-sm" onclick="go('auth')">‹</button>
+          <div class="min-w-0">
+            <div class="wz-title" id="mg-shop">—</div>
+            <div class="wz-meta" id="mg-meta"></div>
+          </div>
+        </div>
+      </div>
+      <div class="chev" id="mg-steps"></div>
+    </div>
+
+    <!-- STEP 1 · 转移前准备（内含两个子步骤） -->
+    <div id="mg-s1" class="has-foot">
+      <div class="card p-6 space-y-4">
+
+        <!-- 子步骤 ① 停止订单流入 -->
+        <div class="substep" id="sub1">
+          <div class="substep-head">
+            <span class="substep-n" id="sub1-num">1</span>
+            <div class="flex-1 min-w-0">
+              <div class="substep-t" data-i18n="sub1.title">停止订单流入</div>
+              <div class="substep-d" id="sub1-sum"></div>
+            </div>
+            <span id="sub1-tag"></span>
+          </div>
+          <div class="substep-body" id="sub1-body">
+            <!-- 与下方订单行同构（同样的外框、行内边距、列宽），保证开关与标记列对齐 -->
+            <div class="border border-line rounded">
+              <div class="bizrow">
+                <div class="flex-1 min-w-0">
+                  <div class="bizrow-t" data-i18n="mg.s1.switch">同步平台新订单</div>
+                  <div class="bizrow-d" data-i18n="mg.s1.switchdesc">开启后停止接收平台新订单；已同步的历史订单仍正常接收平台状态更新</div>
+                </div>
+                <div class="w-32 shrink-0 flex justify-end">
+                  <div class="swx swx-off" id="sw-sync" onclick="askStop()"><i></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="substep-sep"></div>
+
+        <!-- 子步骤 ② 订单处理方式 -->
+        <div class="substep" id="sub2">
+          <div class="substep-head">
+            <span class="substep-n" id="sub2-num">2</span>
+            <div class="flex-1 min-w-0">
+              <div class="substep-t" id="sub2-title" data-i18n="sub2.title">进行中订单处理</div>
+              <div class="substep-d" id="sub2-sum"></div>
+            </div>
+            <span id="sub2-tag"></span>
+          </div>
+          <div class="substep-body" id="sub2-body">
+            <div class="border border-line rounded" id="biz-list"></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="page-foot">
+        <button class="btn" onclick="go('auth')" data-i18n="btn.cancel">取消</button>
+        <button class="btn-dis" id="btn-next1" onclick="toast(t('msg.needstop'))" data-i18n="btn.next">下一步</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 · 验证新账号（窄卡居中） -->
+    <div id="mg-s2" hidden class="has-foot">
+      <div class="card">
+        <div class="s2-narrow">
+          <div class="s2-t" data-i18n="mg.s2.title">验证目标转移 OMS 账号</div>
+          <div class="s2-d" data-i18n="mg.s2.desc">输入接收该店铺的 OMS 账号与密码，验证通过后立即生效。</div>
+
+          <div class="s2-f">
+            <label class="s2-l" data-i18n="f.omsac">OMS 账号</label>
+            <input class="inp" id="mg-ac" data-i18n-ph="ph.omsac" placeholder="请输入 OMS 账号">
+          </div>
+          <div class="s2-f">
+            <label class="s2-l" data-i18n="f.pwd">密码</label>
+            <input type="password" class="inp" id="mg-pwd" data-i18n-ph="ph.pwd" placeholder="请输入密码">
+          </div>
+        </div>
+
+      </div>
+      <div class="page-foot">
+        <button class="btn" onclick="gotoStep(1)" data-i18n="btn.prev">上一步</button>
+        <button class="btn-primary" onclick="askSwitch()" data-i18n="btn.domove">确认转移</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 · 完成 -->
+    <div id="mg-s3" hidden>
+      <div class="card px-6 py-12">
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-full bg-success-50 border border-success-200 grid place-items-center mx-auto text-2xl text-success-500">✓</div>
+          <div class="mt-4 text-lg font-medium" data-i18n="mg.s3.done">切换完成</div>
+          <div class="mt-1.5 text-[13px] text-ink-400" id="mg-s3-sub"></div>
+        </div>
+        <!-- 过渡期提示：原账号仍需跑完存量单，到期自动停用 -->
+        <div class="s3-note">
+          <div class="s3-note-t"><i>⚠</i><span id="s3-note-t"></span></div>
+          <div class="s3-note-l">
+            <div class="s3-note-i"><b id="s3-note-k1"></b><span id="s3-note-v1"></span></div>
+            <div class="s3-note-i"><b id="s3-note-k2"></b><span id="s3-note-v2"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 订单管理（从「去处理」跳入） ───────────── -->
+  <section data-page="orders" hidden>
+    <div class="flex gap-3">
+      <!-- 左：订单状态导航 -->
+      <div class="card w-[220px] shrink-0 self-start">
+        <div class="px-4 h-12 flex items-center border-b border-line font-medium" data-i18n="page.orders">订单管理</div>
+        <div id="ordnav" class="py-1"></div>
+      </div>
+      <!-- 右：主体 -->
+      <div class="flex-1 min-w-0 space-y-3">
+        <div class="card p-4 space-y-3">
+          <div class="grid grid-cols-4 gap-3">
+            <select class="sel" id="o-plat"></select>
+            <select class="sel" id="o-shop"></select>
+            <select class="sel" id="o-pstatus"></select>
+            <select class="sel" id="o-wh"></select>
+          </div>
+          <div class="grid grid-cols-4 gap-3">
+            <div class="flex gap-2 col-span-2">
+              <select class="sel w-28 shrink-0"><option data-i18n-opt="col.orderno">订单号</option></select>
+              <input class="inp" data-i18n-ph="ph.batch" placeholder="批量搜索用逗号,隔开">
+              <select class="sel w-28 shrink-0"><option data-i18n-opt="opt.fuzzy">模糊搜索</option></select>
+            </div>
+            <div class="flex gap-2 col-span-2">
+              <select class="sel w-28 shrink-0"><option data-i18n-opt="col.pid">产品ID</option></select>
+              <input class="inp" data-i18n-ph="ph.batch" placeholder="批量搜索用逗号,隔开">
+              <select class="sel w-28 shrink-0"><option data-i18n-opt="opt.fuzzy">模糊搜索</option></select>
+            </div>
+          </div>
+          <div class="flex gap-2 items-center">
+            <select class="sel w-28 shrink-0"><option data-i18n-opt="col.ordtime">下单时间</option></select>
+            <input class="inp w-40" data-i18n-ph="ph.start" placeholder="开始时间">
+            <span class="text-ink-300">to</span>
+            <input class="inp w-40" data-i18n-ph="ph.end" placeholder="结束时间">
+            <button class="btn-primary ml-2" onclick="toast(t('msg.searched'))" data-i18n="btn.search">查询</button>
+            <button class="btn" data-i18n="btn.reset2">重置</button>
+            <button class="btn ml-auto" onclick="go('migrate')" data-i18n="btn.backmigrate">‹ 返回转移流程</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center px-5 border-b border-line" id="ord-subtabs"></div>
+          <div class="flex items-center gap-2 px-5 h-14 border-b border-line" id="ord-toolbar"></div>
+          <div class="overflow-auto" id="ord-body"></div>
+          <div class="flex items-center gap-3 px-5 h-14 text-[13px] justify-end">
+            <span class="text-ink-600" id="ord-total"></span>
+            <select class="sel w-24"><option data-i18n-opt="pg.size">10条/页</option></select>
+            <div class="flex items-center gap-1">
+              <button class="btn btn-sm">‹</button><button class="btn-primary btn-sm">1</button><button class="btn btn-sm">›</button>
+            </div>
+            <span class="text-ink-600" data-i18n="pg.goto">前往</span>
+            <input class="inp w-14 text-center" value="1">
+            <span class="text-ink-600" data-i18n="pg.page">页</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ───────────── 店铺迁移历史 ───────────── -->
+  <section data-page="history" hidden>
+    <div class="card">
+      <div class="card-title">
+        <div class="flex items-center gap-3">
+          <button class="btn btn-sm" onclick="go('auth')">‹</button>
+          <span class="font-medium text-base" data-i18n="page.history">店铺迁移历史</span>
+          <span class="tag tag-default" id="his-shop"></span>
+        </div>
+        <button class="btn" onclick="toast(t('msg.na'))" data-i18n="btn.export">导出</button>
+      </div>
+      <div class="p-6">
+        <div class="max-w-[860px]" id="his-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 已迁出订单（镜像单）───────────── -->
+  <section data-page="mirror" hidden>
+    <div class="card mb-3 p-4">
+      <div class="grid grid-cols-4 gap-3">
+        <input class="inp" data-i18n-ph="ph.orderno" placeholder="订单号">
+        <select class="sel" id="f-mshop"></select>
+        <select class="sel" id="f-mstatus"></select>
+        <button class="btn-primary w-24" onclick="toast(t('msg.searched'))" data-i18n="btn.search">查询</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex items-center px-5 border-b border-line" id="mirror-tabs"></div>
+      <div class="flex gap-2 px-4 py-2.5 m-4 rounded bg-warning-50 border border-warning-200 text-[13px] leading-6">
+        <span class="text-warning-700 shrink-0">⚠</span><span data-i18n="mi.tip">这些订单由原账号处理，本账号仅可查看。状态自动跟随原账号，无需手工维护；如原账号数据异常，可手工标记为已发货或已取消，该操作仅关闭本账号记录，不会同步至平台。</span>
+      </div>
+      <div class="overflow-auto">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="col.orderno">订单号</th>
+            <th data-i18n="col.platorder">平台订单号</th>
+            <th data-i18n="col.goods">商品信息</th>
+            <th class="text-right" data-i18n="col.amount">订单金额</th>
+            <th data-i18n="col.buyer">买家</th>
+            <th data-i18n="col.ownerac">归属账号</th>
+            <th data-i18n="col.mstatus">状态</th>
+            <th data-i18n="col.ordtime">下单时间</th>
+            <th class="w-44" data-i18n="col.action">操作</th>
+          </tr></thead>
+          <tbody id="tb-mirror"></tbody>
+        </table>
+      </div>
+      <div class="flex items-center gap-3 px-5 h-14 text-[13px] justify-end">
+        <span class="text-ink-600" id="mirror-total"></span>
+        <select class="sel w-24"><option data-i18n-opt="pg.size">10条/页</option></select>
+        <div class="flex items-center gap-1">
+          <button class="btn btn-sm">‹</button><button class="btn-primary btn-sm">1</button><button class="btn btn-sm">2</button><button class="btn btn-sm">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════ 弹窗：停止订单流入 二次确认 ══════════ -->
+<div class="fixed inset-0 z-50 hidden" id="m-stop">
+  <div class="absolute inset-0 bg-black/45" onclick="closeModal('m-stop')"></div>
+  <div class="absolute left-1/2 top-28 -translate-x-1/2 w-[520px] bg-white rounded shadow-pop">
+    <div class="flex items-center justify-between px-6 h-14 border-b border-line">
+      <span class="font-medium text-base" data-i18n="dlg.title">操作确认</span>
+      <span class="text-ink-400 cursor-pointer hover:text-ink-900" onclick="closeModal('m-stop')">✕</span>
+    </div>
+    <div class="px-6 py-5 text-sm leading-7" id="dlg-stop-body"></div>
+    <div class="flex justify-end gap-2 px-6 h-14 items-center border-t border-line">
+      <button class="btn" onclick="closeModal('m-stop')" data-i18n="btn.cancel">取消</button>
+      <button class="btn-primary" id="dlg-stop-ok" onclick="doToggleSync()">确认停止</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 弹窗：切换账号 二次确认 ══════════ -->
+<div class="fixed inset-0 z-50 hidden" id="m-switch">
+  <div class="absolute inset-0 bg-black/45" onclick="closeModal('m-switch')"></div>
+  <div class="absolute left-1/2 top-24 -translate-x-1/2 w-[560px] bg-white rounded shadow-pop">
+    <div class="flex items-center justify-between px-6 h-14 border-b border-line">
+      <span class="font-medium text-base text-danger-700" data-i18n="dlg.title">操作确认</span>
+      <span class="text-ink-400 cursor-pointer hover:text-ink-900" onclick="closeModal('m-switch')">✕</span>
+    </div>
+    <div class="px-6 py-5 text-sm leading-7" id="dlg-sw-body"></div>
+    <div class="flex justify-end gap-2 px-6 h-14 items-center border-t border-line">
+      <button class="btn" onclick="closeModal('m-switch')" data-i18n="btn.cancel">取消</button>
+      <button class="btn-danger" onclick="doSwitch()" data-i18n="btn.confirmsw">确认切换</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 弹窗：授权已过期 阻断 ══════════ -->
+<div class="fixed inset-0 z-50 hidden" id="m-block">
+  <div class="absolute inset-0 bg-black/45" onclick="closeModal('m-block')"></div>
+  <div class="absolute left-1/2 top-32 -translate-x-1/2 w-[480px] bg-white rounded shadow-pop">
+    <div class="flex items-center justify-between px-6 h-14 border-b border-line">
+      <span class="font-medium text-base" data-i18n="dlg.block.title">无法切换账号</span>
+      <span class="text-ink-400 cursor-pointer hover:text-ink-900" onclick="closeModal('m-block')">✕</span>
+    </div>
+    <div class="px-6 py-5 text-sm leading-7 flex gap-3">
+      <span class="text-danger-500 text-lg shrink-0">✕</span>
+      <span data-i18n="dlg.block.body">该店铺授权已过期。切换后原账号仍需依赖同一份授权同步历史订单状态并回传发货，请先完成重新授权再发起切换。</span>
+    </div>
+    <div class="flex justify-end gap-2 px-6 h-14 items-center border-t border-line">
+      <button class="btn" onclick="closeModal('m-block')" data-i18n="btn.iknow">知道了</button>
+      <button class="btn-primary" onclick="closeModal('m-block');toast(t('msg.na'))" data-i18n="btn.reauth">去重新授权</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 弹窗：操作日志 ══════════ -->
+<div class="fixed inset-0 z-50 hidden" id="m-log">
+  <div class="absolute inset-0 bg-black/45" onclick="closeModal('m-log')"></div>
+  <div class="absolute left-1/2 top-16 -translate-x-1/2 w-[1180px] bg-white rounded shadow-pop flex flex-col max-h-[calc(100vh-140px)]">
+    <div class="flex items-center justify-between px-7 h-16 shrink-0">
+      <span class="text-lg font-semibold" data-i18n="page.log">操作日志</span>
+      <span class="text-ink-400 cursor-pointer hover:text-ink-900 text-base" onclick="closeModal('m-log')">✕</span>
+    </div>
+    <div class="px-7 overflow-auto flex-1">
+      <table class="tbl">
+        <thead><tr>
+          <th class="w-48" data-i18n="col.logtime">操作时间</th>
+          <th class="w-36" data-i18n="col.loguser">操作账号</th>
+          <th class="w-32" data-i18n="col.logmod">操作模块</th>
+          <th class="w-32" data-i18n="col.logfunc">操作功能</th>
+          <th data-i18n="col.logdetail">操作明细</th>
+          <th class="w-40" data-i18n="col.logip">IP地址</th>
+        </tr></thead>
+        <tbody id="tb-log"></tbody>
+      </table>
+    </div>
+    <div class="flex items-center gap-3 px-7 h-16 text-[13px] justify-end shrink-0">
+      <span class="text-ink-600" id="log-total"></span>
+      <select class="sel w-28"><option data-i18n-opt="pg.size">10条/页</option></select>
+      <div class="flex items-center gap-1">
+        <button class="btn btn-sm">‹</button><button class="btn-primary btn-sm">1</button><button class="btn btn-sm">›</button>
+      </div>
+      <span class="text-ink-600" data-i18n="pg.goto">前往</span>
+      <input class="inp w-14 text-center" value="1">
+      <span class="text-ink-600" data-i18n="pg.page">页</span>
+    </div>
+    <div class="flex justify-end px-7 pb-6 shrink-0">
+      <button class="btn" onclick="closeModal('m-log')" data-i18n="btn.close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-box" class="fixed top-20 inset-x-0 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+<script>
+/* ══════════ 导航 ══════════ */
+const NAV = [
+  {k:'home', page:'home'}, {k:'order', page:'mirror'}, {k:'product'}, {k:'distribution'},
+  {k:'inbound'}, {k:'outbound'}, {k:'ticket'}, {k:'aftersale'},
+  {k:'logistics'}, {k:'finance'}, {k:'data'}, {k:'setting', page:'auth'}
+];
+const PAGES = {
+  home:   {nav:'home',    title:'nav.home',      closable:false},
+  auth:   {nav:'setting', title:'page.auth',     closable:true},
+  migrate:{nav:'setting', title:'page.migrate',  closable:true},
+  history:{nav:'setting', title:'page.history',  closable:true},
+  orders: {nav:'order',   title:'page.orders',   closable:true},
+  mirror: {nav:'order',   title:'page.mirror',   closable:true}
+};
+
+/* ══════════ 词典 ══════════ */
+const I18N = {
+  zh:{
+    'user.name':'oms_001',
+    'nav.home':'首页','nav.order':'订单','nav.product':'商品','nav.distribution':'分销','nav.inbound':'入库',
+    'nav.outbound':'出库','nav.ticket':'工单','nav.aftersale':'售后','nav.logistics':'物流','nav.finance':'财务',
+    'nav.data':'数据','nav.setting':'设置',
+    'page.auth':'店铺授权','page.migrate':'店铺转移','page.history':'店铺转移历史','page.mirror':'已转出订单',
+    'home.tip':'本原型聚焦「转移店铺」，请从顶部「设置」进入店铺授权',
+    'kpi.shop':'授权店铺','kpi.migrating':'过渡期店铺','kpi.mirror':'已转出订单','kpi.expired':'授权异常',
+
+    'auth.platlist':'平台列表','auth.selected':'已选',
+    'f.site':'全部站点','f.authst':'全部授权状态','f.state':'全部状态','f.mshop':'全部店铺','f.mstatus':'全部状态',
+    'ph.shopname':'店铺名称','ph.orderno':'订单号',
+    'ph.batch':'批量搜索用逗号,隔开','ph.start':'开始时间','ph.end':'结束时间',
+    'col.shopname':'店铺名称','col.platshop':'平台店铺名称','col.platid':'平台店铺ID','col.site':'站点',
+    'col.owner':'归属账号','col.sync':'订单同步','col.authst':'授权状态','col.state':'状态','col.time':'时间','col.action':'操作',
+    'col.orderno':'订单号','col.platorder':'平台订单号','col.goods':'商品信息','col.amount':'订单金额','col.buyer':'买家',
+    'col.ownerac':'归属账号','col.mstatus':'状态','col.ordtime':'下单时间',
+    'lb.authat':'授权','lb.expat':'过期',
+    'btn.addauth':'新增授权','btn.del':'删除','btn.enable':'启用','btn.disable':'停用','btn.migrate':'转移店铺',
+    'act.edit':'编辑','act.reauth':'重新授权','act.log':'日志',
+    'page.log':'操作日志','log.empty':'该店铺暂无操作记录','btn.close':'关闭',
+    'col.logtime':'操作时间','col.loguser':'操作账号','col.logmod':'操作模块',
+    'col.logfunc':'操作功能','col.logdetail':'操作明细','col.logip':'IP地址',
+    'lg.mod':'店铺授权','lg.d.shop':'店铺名称','lg.d.site':'站点',
+    'lt.move':'转移店铺','lt.stop':'停止同步','lt.auth':'重新授权','lt.edit':'编辑店铺','lt.resume2':'恢复同步',
+    'lb.mvat':'转移','ss.moved':'已转移',
+    'btn.search':'查询','btn.cancel':'取消','btn.next':'下一步','btn.prev':'上一步','btn.domove':'确认转移',
+    'btn.confirmstop':'确认开启','btn.confirmsw':'确认转移','btn.iknow':'知道了','btn.reauth':'去重新授权',
+    'btn.viewhis':'查看转移历史','btn.viewmirror':'查看已转出订单','btn.backauth':'返回店铺授权','btn.export':'导出',
+    'btn.markship':'标记已发货','btn.markcancel':'标记已取消',
+    'as.ok':'已授权','as.expired':'已过期','as.pending':'授权中',
+    'ss.on':'已启用','ss.off':'已停用',
+    'sy.on':'同步中','sy.off':'已停止','sy.legacy':'仅历史订单',
+    'site.br':'巴西',
+
+    'mg.curowner':'当前归属账号',
+    'mg.step1':'转移前处理','mg.step2':'验证新账号','mg.step3':'完成',
+    'sub1.title':'停止订单流入','sub1.desc':'',
+    'sub1.doneat':'已于 {at} 停止',
+    'sub2.title':'进行中订单处理',
+    'sub2.blocked':'{n} 单待开票、待安排订单需先在本账号处理完成','sub2.ok':'各状态订单的处理方式已确认',
+    'sub.done':'已完成','sub.needact':'待处理','sub.confirmed':'已确认',
+    'mg.s1.tip':'停止后，该店铺在平台新产生的订单不再进入本账号；已同步的历史订单继续更新平台状态并回传发货信息。',
+    'mg.s1.switch':'停止同步平台新订单',
+    'mg.s1.switchdesc':'开启后停止接收平台新订单；已同步的历史订单仍正常接收平台状态更新',
+    'mg.s1.cutlabel':'已停止时间','mg.s1.cutnote':'（此时间之后平台新产生的订单归新账号）',
+
+    'biz.title':'当前店铺进行中业务','biz.unit':'单',
+    'biz.todo':'待处理订单','biz.todo.d':'店铺转移成功后，将从本账号取消，新账号流转至【待处理】状态',
+    'biz.buffer':'Buffering订单、冷静期订单','biz.buffer.d':'店铺转移成功后，将从本账号取消，新账号流转至【待处理】状态',
+    'biz.unpaid':'未付款订单','biz.unpaid.d':'店铺转移成功后，将从本账号取消，新账号流转至【待处理】或【未付款】状态',
+    'biz.invoice':'待开票订单','biz.invoice.d':'需在当前账号处理完【待开票-上传中、上传失败】状态订单',
+    'biz.arrange':'待安排订单','biz.arrange.d':'需在当前账号处理完【待安排】状态订单',
+    'biz.blockdone':'已在本账号处理完成',
+    'biz.warehouse':'仓库处理中订单','biz.warehouse.d':'已流入 WMS 作业；最近 15 天内的订单将同步至新账号「已搁置」状态，无需在新账号处理',
+    'mk.todo':'待处理','mk.none':'无需处理','mk.done':'已处理','mk.gotitle':'点击前往订单管理处理这批订单',
+    'ic.cancel':'本账号取消后，由新账号重新接收','ic.act':'需在本账号处理完成',
+    'ic.auto':'转移时自动迁移至新账号','ic.done':'已在本账号处理完成',
+    'btn.gohandle':'去处理','btn.handle':'处理','btn.finishorders':'标记处理完成并返回',
+    'page.orders':'订单管理','ord.empty':'暂无数据',
+    'on.all':'全部','on.todo':'待处理','on.inv':'待开票','on.arr':'待安排','on.ship':'待发货',
+    'on.pick':'待揽收','on.shipped':'已发货','on.cancel':'已取消','on.hold':'已搁置',
+    'on.unpaid':'未付款','on.abn':'异常','on.after':'售后',
+    'ot.inv':'待开票','ot.inving':'开票中','ot.invfail':'开票失败','ot.uping':'上传中','ot.upfail':'上传失败',
+    'ot.get':'待获取','ot.getting':'获取中','ot.getfail':'获取失败',
+    'btn.makeinv':'开票','btn.applyno':'申请单号','btn.batch':'批量处理',
+    'btn.reset2':'重置','btn.backmigrate':'‹ 返回转移流程',
+    'f.allplat':'全部平台','f.pstatus':'全部平台状态','f.allwh':'全部仓库',
+    'ps.topay':'待付款','ps.paid':'已付款','ps.toship':'待发货',
+    'col.platinfo':'平台信息','col.buyerinfo':'买家信息','col.loginfo':'物流信息','col.status2':'状态',
+    'col.pid':'产品ID','col.buyerlog':'买家指定物流','opt.fuzzy':'模糊搜索',
+    'lb.spec':'变种值','lb.plat':'平台','lb.shop':'店铺','lb.recv':'收件','lb.country':'国家/地区',
+    'lb.city':'省州/城市','lb.wh':'仓库','lb.whbr':'巴西本地仓','lb.logi':'物流','lb.pickup':'上门揽件',
+    'lb.order':'下单','lb.pay':'付款','lb.csnote':'客服备注','lb.buyernote':'买家备注',
+    'err.inv':'开票失败：该订单已开票，请勿重复操作',
+    'err.ship':'获取运单失败：Temu 买面单失败（需人工）',
+    'ss.moving':'转移中',
+    'lt.resume':'恢复同步','msg.resumed':'已恢复同步，本次转移已取消','msg.synclocked':'转移已完成，不可再切换',
+    'btn.confirmresume':'确认恢复',
+    'dlg.resume.b1':'关闭后，{shop}将继续接收平台新订单，本次转移将不再进行，店铺状态恢复为「已启用」。确认恢复同步平台新订单吗？',
+
+    'mg.s2.title':'验证目标转移 OMS 账号',
+    'mg.s2.desc':'输入接收该店铺的 OMS 账号与密码，验证通过后立即生效。',
+    'mg.s2.note':'确认后，该店铺的平台授权信息将绑定至新的 OMS 账号，立即生效且不可撤销。',
+    'f.omsac':'OMS 账号','f.pwd':'密码','ph.omsac':'请输入 OMS 账号','ph.pwd':'请输入密码',
+    'f.omsac.h':'接收该店铺的 OMS 账号，需已开通对应平台','f.pwd.h':'用于确认你有权代表该账号接收店铺',
+    's2.sum.shop':'转移店铺','s2.sum.from':'当前归属账号',
+
+    'mg.s3.done':'转移完成','mg.s3.sub':'{shop} 已转移至 {to}',
+    's3.note.t':'当前账号的待发货订单请在 {d} 天内完成发货',
+    's3.note.k1':'{d} 天内','s3.note.v1':'可继续发货、平台订单状态正常同步',
+    's3.note.k2':'{d} 天后','s3.note.v2':'系统将自动停用该店铺，不再接收平台订单状态更新',
+
+    'dlg.title':'操作确认',
+    'dlg.stop.b1':'开启后，{shop}在平台新产生的订单将不再进入当前账号。确认开启该开关吗？',
+    'dlg.sw.b1':'确认{shop}从 {from} 转移至 {to}。',
+    'dlg.sw.b2':'该店铺的平台授权信息将绑定至新账号，已流入 WMS 作业订单仍留在原账号继续处理。',
+    'dlg.sw.b3':'转移即时生效且不可撤销。',
+    'dlg.block.title':'无法转移店铺',
+    'dlg.block.body':'该店铺授权已过期。转移后原账号仍需依赖同一份授权同步历史订单状态并回传发货，请先完成重新授权再发起转移。',
+
+    'his.period':'归属区间','his.now':'至今','his.orders':'订单量','his.gmv':'GMV','his.bill':'账单状态',
+    'his.settled':'已结算','his.unsettled':'未结算','his.current':'当前生效','his.transition':'过渡期',
+    'his.tip':'每段区间的订单归属在下单时确定，不随后续转移变更。',
+
+    'mi.tip':'这些订单由原账号处理，本账号仅可查看。状态自动跟随原账号，无需手工维护；如原账号数据异常，可手工标记为已发货或已取消，该操作仅关闭本账号记录，不会同步至平台。',
+    'mi.tab1':'原账号处理中','mi.tab2':'已结束',
+    'ms.processing':'原账号处理中','ms.shipped':'已发货','ms.cancelled':'已取消',
+
+    'msg.na':'本次原型未包含该模块','msg.nomsg':'暂无新通知','msg.searched':'查询完成',
+    'msg.stopped':'已停止拉取新订单','msg.moved':'转移完成','msg.needstop':'请先停止拉取新订单',
+    'msg.blocked':'请先在本账号处理完待安排订单','msg.arranged':'待安排订单已处理完',
+    'msg.needac':'请输入 OMS 账号','msg.needpwd':'请输入密码','msg.marked':'已标记，本操作未同步至平台',
+    'msg.pickone':'请先勾选一个店铺','msg.pickonly':'一次只能转移一个店铺',
+    'pg.total':'共 {n} 条','pg.size':'10条/页','pg.goto':'前往','pg.page':'页'
+  },
+  pt:{
+    'user.name':'oms_br01',
+    'nav.home':'Início','nav.order':'Pedidos','nav.product':'Produtos','nav.distribution':'Distribuição','nav.inbound':'Entrada',
+    'nav.outbound':'Saída','nav.ticket':'Chamados','nav.aftersale':'Pós-venda','nav.logistics':'Logística','nav.finance':'Financeiro',
+    'nav.data':'Dados','nav.setting':'Ajustes',
+    'page.auth':'Autorização de lojas','page.migrate':'Transferência de loja','page.history':'Histórico de transferências','page.mirror':'Pedidos transferidos',
+    'home.tip':'Este protótipo cobre a transferência de loja. Acesse por Ajustes › Autorização de lojas',
+    'kpi.shop':'Lojas autorizadas','kpi.migrating':'Lojas em transição','kpi.mirror':'Pedidos transferidos','kpi.expired':'Autorizações com falha',
+
+    'auth.platlist':'Plataformas','auth.selected':'Selecionados',
+    'f.site':'Todos os sites','f.authst':'Status da autorização','f.state':'Todos os status','f.mshop':'Todas as lojas','f.mstatus':'Todos os status',
+    'ph.shopname':'Nome da loja','ph.orderno':'Nº do pedido',
+    'ph.batch':'Separe por vírgula','ph.start':'Data inicial','ph.end':'Data final',
+    'col.shopname':'Nome da loja','col.platshop':'Loja na plataforma','col.platid':'ID da loja','col.site':'Site',
+    'col.owner':'Conta responsável','col.sync':'Sincronização','col.authst':'Autorização','col.state':'Status','col.time':'Datas','col.action':'Ações',
+    'col.orderno':'Nº do pedido','col.platorder':'Pedido na plataforma','col.goods':'Produtos','col.amount':'Valor','col.buyer':'Comprador',
+    'col.ownerac':'Conta responsável','col.mstatus':'Status','col.ordtime':'Data do pedido',
+    'lb.authat':'Autorizado','lb.expat':'Expira',
+    'btn.addauth':'Nova autorização','btn.del':'Excluir','btn.enable':'Ativar','btn.disable':'Desativar','btn.migrate':'Transferir loja',
+    'act.edit':'Editar','act.reauth':'Reautorizar','act.log':'Histórico',
+    'page.log':'Registro de operações','log.empty':'Nenhuma operação registrada para esta loja','btn.close':'Fechar',
+    'col.logtime':'Data da operação','col.loguser':'Conta','col.logmod':'Módulo',
+    'col.logfunc':'Função','col.logdetail':'Detalhes','col.logip':'Endereço IP',
+    'lg.mod':'Autorização de lojas','lg.d.shop':'Loja','lg.d.site':'Site',
+    'lt.move':'Transferir loja','lt.stop':'Parar sincronização','lt.auth':'Reautorizar','lt.edit':'Editar loja','lt.resume2':'Retomar sincronização',
+    'lb.mvat':'Transferida','ss.moved':'Transferida',
+    'btn.search':'Buscar','btn.cancel':'Cancelar','btn.next':'Avançar','btn.prev':'Voltar','btn.domove':'Confirmar transferência',
+    'btn.confirmstop':'Confirmar ativação','btn.confirmsw':'Confirmar transferência','btn.iknow':'Entendi','btn.reauth':'Reautorizar',
+    'btn.viewhis':'Ver histórico','btn.viewmirror':'Ver pedidos transferidos','btn.backauth':'Voltar às lojas','btn.export':'Exportar',
+    'btn.markship':'Marcar como enviado','btn.markcancel':'Marcar como cancelado',
+    'as.ok':'Autorizada','as.expired':'Expirada','as.pending':'Em autorização',
+    'ss.on':'Ativa','ss.off':'Inativa',
+    'sy.on':'Sincronizando','sy.off':'Parada','sy.legacy':'Só pedidos antigos',
+    'site.br':'Brasil',
+
+    'mg.curowner':'Conta responsável atual',
+    'mg.step1':'Preparar a loja','mg.step2':'Verificar a nova conta','mg.step3':'Concluído',
+    'sub1.title':'Parar entrada de pedidos','sub1.desc':'',
+    'sub1.doneat':'Parado em {at}',
+    'sub2.title':'Tratamento dos pedidos em andamento',
+    'sub2.blocked':'{n} pedidos a faturar e a organizar precisam ser concluídos nesta conta','sub2.ok':'Tratamento de cada status confirmado',
+    'sub.done':'Concluída','sub.needact':'Pendente','sub.confirmed':'Confirmada',
+    'mg.s1.tip':'Depois da parada, novos pedidos da plataforma não entram nesta conta; os pedidos já sincronizados continuam atualizando o status e enviando o rastreio à plataforma.',
+    'mg.s1.switch':'Sincronizar novos pedidos',
+    'mg.s1.switchdesc':'Ao ligar, novos pedidos da plataforma deixam de ser recebidos; os pedidos já sincronizados continuam recebendo atualizações de status da plataforma',
+    'mg.s1.cutlabel':'Parada em','mg.s1.cutnote':'(pedidos criados na plataforma após esse horário pertencem à nova conta)',
+
+    'biz.title':'Operações em andamento nesta loja','biz.unit':'ped.',
+    'biz.todo':'Pedidos a processar','biz.todo.d':'Após a transferência, serão cancelados nesta conta e entrarão na nova conta como【A processar】',
+    'biz.buffer':'Pedidos em buffering / carência','biz.buffer.d':'Após a transferência, serão cancelados nesta conta e entrarão na nova conta como【A processar】',
+    'biz.unpaid':'Pedidos não pagos','biz.unpaid.d':'Após a transferência, serão cancelados nesta conta e entrarão na nova conta como【A processar】ou【Não pago】',
+    'biz.invoice':'Pedidos a faturar','biz.invoice.d':'Concluir nesta conta os pedidos em【A faturar - enviando, falha no envio】',
+    'biz.arrange':'Pedidos a organizar','biz.arrange.d':'Concluir os pedidos em【A organizar】nesta conta',
+    'biz.blockdone':'Concluídos nesta conta',
+    'biz.warehouse':'Em processamento no armazém','biz.warehouse.d':'Já no WMS; os dos últimos 15 dias entram na nova conta como «Em espera», sem necessidade de ação na nova conta',
+    'mk.todo':'Pendente','mk.none':'Sem ação','mk.done':'Tratado','mk.gotitle':'Abrir a gestão de pedidos para tratar estes pedidos',
+    'ic.cancel':'Cancelado nesta conta; a nova conta recebe de volta','ic.act':'Precisa ser concluído nesta conta',
+    'ic.auto':'Migra automaticamente na transferência','ic.done':'Concluído nesta conta',
+    'btn.gohandle':'Ir tratar','btn.handle':'Tratar','btn.finishorders':'Marcar como tratado e voltar',
+    'page.orders':'Gestão de pedidos','ord.empty':'Sem dados',
+    'on.all':'Todos','on.todo':'A processar','on.inv':'A faturar','on.arr':'A organizar','on.ship':'A enviar',
+    'on.pick':'A coletar','on.shipped':'Enviados','on.cancel':'Cancelados','on.hold':'Em espera',
+    'on.unpaid':'Não pagos','on.abn':'Divergências','on.after':'Pós-venda',
+    'ot.inv':'A faturar','ot.inving':'Faturando','ot.invfail':'Falha na nota','ot.uping':'Enviando','ot.upfail':'Falha no envio',
+    'ot.get':'A obter','ot.getting':'Obtendo','ot.getfail':'Falha ao obter',
+    'btn.makeinv':'Emitir nota','btn.applyno':'Solicitar rastreio','btn.batch':'Ações em lote',
+    'btn.reset2':'Limpar','btn.backmigrate':'‹ Voltar ao fluxo',
+    'f.allplat':'Todas as plataformas','f.pstatus':'Status na plataforma','f.allwh':'Todos os armazéns',
+    'ps.topay':'A pagar','ps.paid':'Pago','ps.toship':'A enviar',
+    'col.platinfo':'Plataforma','col.buyerinfo':'Comprador','col.loginfo':'Logística','col.status2':'Status',
+    'col.pid':'ID do produto','col.buyerlog':'Logística indicada','opt.fuzzy':'Busca aproximada',
+    'lb.spec':'Variação','lb.plat':'Plataforma','lb.shop':'Loja','lb.recv':'Destinatário','lb.country':'País/Região',
+    'lb.city':'Estado/Cidade','lb.wh':'Armazém','lb.whbr':' CD Brasil','lb.logi':'Transporte','lb.pickup':'Coleta no local',
+    'lb.order':'Pedido','lb.pay':'Pagamento','lb.csnote':'Nota interna','lb.buyernote':'Nota do comprador',
+    'err.inv':'Falha ao faturar: este pedido já possui nota fiscal, não repita a operação',
+    'err.ship':'Falha ao obter rastreio: compra de etiqueta Temu falhou (requer ação manual)',
+    'ss.moving':'Em transferência',
+    'lt.resume':'Retomar sincronização','msg.resumed':'Sincronização retomada; a transferência foi cancelada','msg.synclocked':'Transferência concluída; não é mais possível alternar',
+    'btn.confirmresume':'Confirmar retomada',
+    'dlg.resume.b1':'Ao desligar, {shop} continua recebendo novos pedidos da plataforma, esta transferência não será realizada e a loja retorna ao status «Ativa». Confirmar a retomada da sincronização de novos pedidos?',
+
+    'mg.s2.title':'Verificar a conta OMS de destino da transferência',
+    'mg.s2.desc':'Informe a conta OMS e a senha que vão receber esta loja. A transferência vale assim que a verificação passar.',
+    'mg.s2.note':'Após confirmar, a autorização da loja na plataforma passa a ficar vinculada à nova conta OMS. Vale imediatamente e não pode ser desfeito.',
+    'f.omsac':'Conta OMS','f.pwd':'Senha','ph.omsac':'Informe a conta OMS','ph.pwd':'Informe a senha',
+    'f.omsac.h':'Conta OMS que vai receber a loja; precisa ter a plataforma habilitada','f.pwd.h':'Confirma que você pode representar essa conta ao receber a loja',
+    's2.sum.shop':'Loja a transferir','s2.sum.from':'Conta responsável atual',
+
+    'mg.s3.done':'Transferência concluída','mg.s3.sub':'{shop} foi transferida para {to}',
+    's3.note.t':'Conclua o envio dos pedidos pendentes desta conta em até {d} dias',
+    's3.note.k1':'Até {d} dias','s3.note.v1':'Envio disponível; o status na plataforma continua sincronizando',
+    's3.note.k2':'Após {d} dias','s3.note.v2':'A loja será desativada automaticamente e deixará de receber atualizações de status da plataforma',
+
+    'dlg.title':'Confirmação da operação',
+    'dlg.stop.b1':'Ao ligar, os novos pedidos gerados na plataforma por {shop} deixam de entrar nesta conta. Confirmar a ativação desta chave?',
+    'dlg.sw.b1':'Confirmar a transferência de {shop} de {from} para {to}.',
+    'dlg.sw.b2':'A autorização da loja na plataforma passa a ficar vinculada à nova conta; os pedidos já enviados ao WMS continuam sendo tratados pela conta atual.',
+    'dlg.sw.b3':'A transferência vale imediatamente e não pode ser desfeita.',
+    'dlg.block.title':'Não é possível transferir a loja',
+    'dlg.block.body':'A autorização desta loja está expirada. Após a transferência, a conta anterior continua dependendo da mesma autorização para sincronizar status e enviar rastreio. Reautorize antes de iniciar a transferência.',
+
+    'his.period':'Período de responsabilidade','his.now':'até agora','his.orders':'Pedidos','his.gmv':'GMV','his.bill':'Faturamento',
+    'his.settled':'Liquidado','his.unsettled':'Em aberto','his.current':'Vigente','his.transition':'Em transição',
+    'his.tip':'A conta responsável por cada pedido é definida no momento da compra e não muda nas transferências seguintes.',
+
+    'mi.tip':'Estes pedidos são tratados pela conta anterior; esta conta apenas visualiza. O status acompanha automaticamente a conta anterior, sem manutenção manual. Se houver inconsistência na conta anterior, é possível marcar manualmente como enviado ou cancelado — isso apenas encerra o registro nesta conta e não é enviado à plataforma.',
+    'mi.tab1':'Em tratamento pela conta anterior','mi.tab2':'Encerrados',
+    'ms.processing':'Em tratamento pela conta anterior','ms.shipped':'Enviado','ms.cancelled':'Cancelado',
+
+    'msg.na':'Módulo fora do escopo deste protótipo','msg.nomsg':'Sem notificações','msg.searched':'Busca concluída',
+    'msg.stopped':'Busca de novos pedidos interrompida','msg.moved':'Transferência concluída','msg.needstop':'Pare a busca de novos pedidos primeiro',
+    'msg.blocked':'Conclua primeiro os pedidos a organizar nesta conta','msg.arranged':'Pedidos a organizar concluídos',
+    'msg.needac':'Informe a conta OMS','msg.needpwd':'Informe a senha','msg.marked':'Marcado. Esta ação não foi enviada à plataforma',
+    'msg.pickone':'Selecione uma loja','msg.pickonly':'Só é possível transferir uma loja por vez',
+    'pg.total':'{n} registros','pg.size':'10 / página','pg.goto':'Ir para','pg.page':'pág.'
+  }
+};
+
+/* ══════════ 假数据 ══════════ */
+const PLATFORMS = [
+  {id:'shopee', name:'Shopee',     n:3},
+  {id:'aliex',  name:'AliExpress', n:2},
+  {id:'mercado',name:'Mercado',    n:3},
+  {id:'temu',   name:'Temu',       n:2},
+  {id:'tiktok', name:'TikTok',     n:4}
+];
+const ACCOUNTS = [
+  {id:'AC1', zh:'汇通分销-华南',  pt:'Distribuidora Aurora SP'},
+  {id:'AC2', zh:'星启贸易',      pt:'Nova Rota Comércio'},
+  {id:'AC3', zh:'锐盛供应链',    pt:'Prisma Supply BR'}
+];
+const AUTHST = {
+  ok     :{k:'as.ok',      dot:'bg-success-500'},
+  expired:{k:'as.expired', dot:'bg-warning-500'},
+  pending:{k:'as.pending', dot:'bg-primary-500'}
+};
+const SYNCST = {
+  on    :{k:'sy.on',     cls:'tag-success'},
+  off   :{k:'sy.off',    cls:'tag-default'},
+  legacy:{k:'sy.legacy', cls:'tag-warning'}
+};
+/* state: on 已启用 / off 已停用 / moved 已转移（moved 时 mvAt 为转移时间） */
+let SHOPS = [
+  /* ── Shopee 3 ── */
+  {plat:'shopee', name:{zh:'new第一个店铺226818596',pt:'new第一个店铺226818596'}, pshop:'OpenSANDBOX42141b04a15b96246d6', pid:'226818596',
+   owner:'AC1', auth:'ok', state:'on', at:'2026-06-22 05:31', exp:'2027-06-22 05:31', mvAt:''},
+  {plat:'shopee', name:{zh:'Shopee巴西官方店',pt:'Shopee Loja Oficial BR'}, pshop:'SPE-BR-31820774', pid:'31820774',
+   owner:'AC1', auth:'ok', state:'on', at:'2026-07-08 16:12', exp:'2027-07-08 16:12', mvAt:''},
+  {plat:'shopee', name:{zh:'Shopee户外专营',pt:'Shopee Outdoor BR'}, pshop:'SPE-BR-31820912', pid:'31820912',
+   owner:'AC2', auth:'ok', state:'moved', at:'2025-12-19 09:47', exp:'2026-12-19 09:47', mvAt:'2026-08-03 14:26'},
+  /* ── AliExpress 2 ── */
+  {plat:'aliex',  name:{zh:'速卖通-家居旗舰',pt:'AliExpress Casa BR'}, pshop:'AE-BR-55104283', pid:'55104283',
+   owner:'AC1', auth:'ok', state:'on', at:'2026-02-27 11:30', exp:'2027-02-27 11:30', mvAt:''},
+  {plat:'aliex',  name:{zh:'速卖通-美妆个护',pt:'AliExpress Beleza'}, pshop:'AE-BR-55104566', pid:'55104566',
+   owner:'AC3', auth:'expired', state:'off', at:'2025-06-14 08:05', exp:'2026-06-14 08:05', mvAt:''},
+  /* ── Mercado 3 ── */
+  {plat:'mercado',name:{zh:'Mercado巴西旗舰店',pt:'Mercado Loja Oficial BR'}, pshop:'MLB-STORE-77120438', pid:'77120438',
+   owner:'AC2', auth:'ok', state:'on', at:'2026-03-14 10:02', exp:'2027-03-14 10:02', mvAt:''},
+  {plat:'mercado',name:{zh:'Mercado运动户外',pt:'Mercado Esportes'}, pshop:'MLB-STORE-77120655', pid:'77120655',
+   owner:'AC1', auth:'ok', state:'moved', at:'2026-01-09 13:44', exp:'2027-01-09 13:44', mvAt:'2026-06-22 05:31'},
+  {plat:'mercado',name:{zh:'Mercado母婴专营',pt:'Mercado Bebê'}, pshop:'MLB-STORE-77120901', pid:'77120901',
+   owner:'AC3', auth:'pending', state:'on', at:'2026-09-10 07:18', exp:'2027-09-10 07:18', mvAt:''},
+  /* ── Temu 2 ── */
+  {plat:'temu',  name:{zh:'Temu测试店铺',pt:'Temu Loja Teste'}, pshop:'TEMU-BR-6624190', pid:'6624190',
+   owner:'AC1', auth:'expired', state:'on', at:'2025-08-30 09:15', exp:'2026-08-30 09:15', mvAt:''},
+  {plat:'temu',  name:{zh:'Temu巴西自营',pt:'Temu Direto BR'}, pshop:'TEMU-BR-6624377', pid:'6624377',
+   owner:'AC2', auth:'ok', state:'moving', at:'2026-05-26 15:52', exp:'2027-05-26 15:52', mvAt:''},
+  /* ── TikTok 4 ── */
+  {plat:'tiktok',name:{zh:'TK小店-圣保罗',pt:'TK Shop São Paulo'}, pshop:'TTS-BR-8891026', pid:'8891026',
+   owner:'AC1', auth:'ok', state:'on', at:'2026-05-11 14:40', exp:'2027-05-11 14:40', mvAt:''},
+  {plat:'tiktok',name:{zh:'TikTok官方旗舰店',pt:'TikTok Loja Oficial'}, pshop:'TTS-BR-8891044', pid:'8891044',
+   owner:'AC3', auth:'ok', state:'off', at:'2026-04-02 08:20', exp:'2027-04-02 08:20', mvAt:''},
+  {plat:'tiktok',name:{zh:'TK冷静期演示店',pt:'TK Loja Carência'}, pshop:'TTS-BR-8891077', pid:'8891077',
+   owner:'AC1', auth:'pending', state:'on', at:'2026-09-01 11:05', exp:'2027-09-01 11:05', mvAt:''},
+  {plat:'tiktok',name:{zh:'TK数码配件店',pt:'TK Acessórios'}, pshop:'TTS-BR-8891103', pid:'8891103',
+   owner:'AC2', auth:'ok', state:'moved', at:'2025-10-30 18:09', exp:'2026-10-30 18:09', mvAt:'2026-04-15 10:03'}
+];
+const MIRROR = [
+  {no:'PT138002260908001', pno:'2000018341298980', sku:'717001-s', spec:{zh:'无味 / 盒装',pt:'Sem sabor, Caixa'}, qty:2, amt:31.00, buyer:'dame kc',      st:'processing', ct:'2026-09-08 04:41'},
+  {no:'PT138002260907014', pno:'2000018341277411', sku:'662140-b', spec:{zh:'蓝色 / 中号',pt:'Azul, M'},          qty:1, amt:64.90, buyer:'Larissa M.',   st:'processing', ct:'2026-09-07 19:22'},
+  {no:'PT138002260906002', pno:'PO-029-07686776138871382', sku:'717044-v', spec:{zh:'蓝色',pt:'Azul'},           qty:3, amt:128.70,buyer:'Rafael Souza', st:'processing', ct:'2026-09-06 12:16'},
+  {no:'PT138002260905008', pno:'2000018340991233', sku:'880213-k', spec:{zh:'原味 / 12入',pt:'Natural, 12un'},   qty:1, amt:47.50, buyer:'Camila Ribeiro',st:'shipped',   ct:'2026-09-05 08:03'},
+  {no:'PT138002260903021', pno:'PO-029-08225376952952077', sku:'717001-s', spec:{zh:'无味 / 盒装',pt:'Sem sabor, Caixa'}, qty:5, amt:77.50, buyer:'Bruno Alves', st:'shipped', ct:'2026-09-03 21:47'},
+  {no:'PT138002260901005', pno:'2000018340512776', sku:'554120-g', spec:{zh:'绿色 / 大号',pt:'Verde, G'},        qty:1, amt:39.90, buyer:'Juliana Costa',st:'cancelled', ct:'2026-09-01 15:31'}
+];
+const MSTATUS = {
+  processing:{k:'ms.processing', cls:'tag-warning'},
+  shipped   :{k:'ms.shipped',    cls:'tag-success'},
+  cancelled :{k:'ms.cancelled',  cls:'tag-default'}
+};
+/* 操作日志：type = move 转移店铺 / stop 停止同步 / auth 授权 / edit 编辑 */
+const LOGTYPE = {
+  move:{k:'lt.move', cls:'tag-info'},
+  stop:{k:'lt.stop', cls:'tag-warning'},
+  auth:{k:'lt.auth', cls:'tag-success'},
+  edit:{k:'lt.edit', cls:'tag-default'},
+  resume:{k:'lt.resume2', cls:'tag-default'}
+};
+let LOGS = [
+  {at:'2026-09-04 01:17:36', type:'auth', shop:0, user:'damon004', ip:'10.42.2.12'},
+  {at:'2026-09-04 01:17:10', type:'auth', shop:0, user:'damon004', ip:'10.42.2.12'},
+  {at:'2026-09-02 00:31:34', type:'auth', shop:0, user:'damon004', ip:'10.42.2.12'},
+  {at:'2026-08-03 14:26:02', type:'move', shop:2, user:'damon004', ip:'10.42.2.12', p:{from:'AC1', to:'AC2'}},
+  {at:'2026-08-03 14:25:41', type:'stop', shop:2, user:'damon004', ip:'10.42.2.12'},
+  {at:'2026-06-22 05:31:17', type:'auth', shop:0, user:'damon004', ip:'- -'},
+  {at:'2026-06-22 05:31:02', type:'move', shop:6, user:'damon004', ip:'10.42.2.13', p:{from:'AC2', to:'AC1'}},
+  {at:'2026-06-22 05:30:28', type:'auth', shop:0, user:'damon004', ip:'10.42.2.13'},
+  {at:'2026-04-15 10:03:55', type:'move', shop:13, user:'damon004', ip:'10.42.2.12', p:{from:'AC1', to:'AC2'}},
+  {at:'2026-04-06 01:09:12', type:'auth', shop:0, user:'damon004', ip:'10.42.2.12'},
+  {at:'2026-05-21 07:07:00', type:'auth', shop:0, user:'damon004', ip:'- -'},
+  {at:'2026-03-18 09:44:21', type:'edit', shop:5, user:'oms_001',  ip:'10.42.2.15'}
+];
+let LOGSHOP = -1;   // -1 = 全部店铺
+
+/* 进行中业务：type = auto 自动流转 / cancel 本账号取消后流转 / block 需本账号先处理 */
+const BIZ = [
+  {k:'biz.todo',      d:'biz.todo.d',      n:44, type:'cancel'},
+  {k:'biz.buffer',    d:'biz.buffer.d',    n:3,  type:'cancel'},
+  {k:'biz.unpaid',    d:'biz.unpaid.d',    n:5,  type:'cancel'},
+  {k:'biz.invoice',   d:'biz.invoice.d',   n:6,  type:'block'},
+  {k:'biz.arrange',   d:'biz.arrange.d',   n:9,  type:'block'},
+  {k:'biz.warehouse', d:'biz.warehouse.d', n:72, type:'auto'}
+];
+const BIZ_DEF = BIZ.map(b=>b.n);   /* 演示用：每次进入流程恢复初始数量 */
+const SHIP_DAYS    = 15;           /* 发货期限：要求原账号在此期限内完成待发货订单 */
+const DISABLE_DAYS = 15;           /* 自动停用：超过此天数系统停用该店铺，停止接收平台状态 */
+const HISTORY = [
+  {from:'AC1', start:'2026-06-22 05:31', end:'', orders:0,   gmv:0,       bill:'unsettled', state:'current'},
+  {from:'AC2', start:'2026-02-08 09:00', end:'2026-06-22 05:31', orders:3184, gmv:214860.00, bill:'settled', state:''},
+  {from:'AC1', start:'2025-11-15 16:20', end:'2026-02-08 09:00', orders:1902, gmv:126430.00, bill:'settled', state:''}
+];
+
+/* ══════════ 运行时 ══════════ */
+let LANG = localStorage.getItem('proto-lang') || 'zh';
+let PAGE = 'home';
+let TABS = ['home'];
+let PLAT = 'shopee';
+let CUR  = 0;          // 当前操作的店铺下标
+let STEP = 1;          // 向导步骤
+let STOPPED = false;   // 是否已停止拉新单
+let CUTAT = '';        // 停止生效时间
+let TARGET = '';       // 目标账号 id
+let FROMAC = '';       // 切换前归属（step3 展示用，切换后 owner 已被改写）
+let TOAC   = '';       // 切换后归属
+let MTAB = 0;          // 镜像单页签
+
+const t  = k => (I18N[LANG][k] ?? k);
+const tv = v => (v && typeof v === 'object' ? v[LANG] : v);
+const acc = id => { if(!id) return '--'; const a = ACCOUNTS.find(x=>x.id===id); return a ? tv(a) : id; };
+const money = n => LANG==='pt' ? 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2})
+                               : 'R$ '+n.toLocaleString('en-US',{minimumFractionDigits:2});
+const date = s => { if(!s || s==='--') return '--'; const [d,tm='']=s.split(' '); const [y,m,dd]=d.split('-');
+  return (LANG==='pt' ? `${dd}/${m}/${y}` : `${y}-${m}-${dd}`) + (tm ? ' '+tm : ''); };
+const fmt = (k,o) => { let s = t(k); for(const p in o) s = s.replace('{'+p+'}', o[p]); return s; };
+const nowStr = () => { const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/* ══════════ 外壳 ══════════ */
+function renderNav(){
+  document.getElementById('topnav').innerHTML = NAV.map(n =>
+    `<div class="nv ${PAGES[PAGE] && PAGES[PAGE].nav===n.k ? 'nv-on' : ''}" data-nav="${n.k}">${t('nav.'+n.k)}</div>`).join('');
+  document.querySelectorAll('[data-nav]').forEach(el => el.onclick = () => {
+    const n = NAV.find(x => x.k === el.dataset.nav);
+    n.page ? go(n.page) : toast(t('msg.na'));
+  });
+}
+function renderTabs(){
+  document.getElementById('wtabs').innerHTML = TABS.map(k =>
+    `<div class="wt ${PAGE===k?'wt-on':''}" data-tab="${k}"><span>${t(PAGES[k].title)}</span>` +
+    (PAGES[k].closable ? `<span class="text-ink-300 hover:text-ink-900 text-xs" data-close="${k}">✕</span>` : '') + `</div>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(el => el.onclick = () => go(el.dataset.tab));
+  document.querySelectorAll('[data-close]').forEach(el => el.onclick = e => { e.stopPropagation(); closeTab(el.dataset.close); });
+}
+function closeTab(k){ TABS = TABS.filter(x=>x!==k); if(!TABS.length) TABS=['home']; go(PAGE===k ? TABS[TABS.length-1] : PAGE); }
+function closeAllTabs(){ TABS=['home']; go('home'); }
+function go(page){
+  PAGE = page;
+  if(!TABS.includes(page)) TABS.push(page);
+  document.querySelectorAll('[data-page]').forEach(s => s.hidden = s.dataset.page !== page);
+  renderAll(); window.scrollTo(0,0);
+}
+
+/* ══════════ 店铺授权 ══════════ */
+function renderPlat(){
+  document.getElementById('platlist').innerHTML = PLATFORMS.map(p=>`
+    <div class="plat ${PLAT===p.id?'plat-on':''}" onclick="PLAT='${p.id}';renderPlat();renderShops()">
+      <span>${p.name}</span><span class="tabular-nums text-ink-400">${p.n}</span>
+    </div>`).join('');
+}
+function shopsOfPlat(){ return SHOPS.filter(s=>s.plat===PLAT); }
+function renderShops(){
+  const rows = shopsOfPlat();
+  const tb = document.getElementById('tb-shop');
+  if(!rows.length){
+    tb.innerHTML = `<tr><td colspan="11"><div class="py-16 text-center text-ink-400"><div class="text-4xl mb-3 opacity-30">▤</div><div class="text-sm">${t('msg.na')}</div></div></td></tr>`;
+  } else {
+    tb.innerHTML = rows.map(s=>{
+      const gi = SHOPS.indexOf(s);
+      return `<tr>
+        <td><input type="checkbox" class="accent-primary-500 sel-row" data-i="${gi}" onclick="countSel()"></td>
+        <td class="font-medium">${tv(s.name)}</td>
+        <td class="max-w-[220px] whitespace-normal break-all text-ink-600">${s.pshop}</td>
+        <td class="tabular-nums">${s.pid}</td>
+        <td>${t('site.br')}</td>
+        <td><span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${AUTHST[s.auth].dot}"></span>${t(AUTHST[s.auth].k)}</span></td>
+        <td>${stateTag(s.state)}</td>
+        <td class="text-[12px] leading-6 whitespace-nowrap">
+          <span class="text-ink-400">${t('lb.authat')}：</span>${date(s.at)}<br>
+          <span class="text-ink-400">${t('lb.mvat')}：</span>${s.mvAt ? date(s.mvAt) : '--'}<br>
+          <span class="text-ink-400">${t('lb.expat')}：</span>${date(s.exp)}</td>
+        <td><div class="flex gap-3 whitespace-nowrap">
+          <span class="btn-link" onclick="toast(t('msg.na'))">${t('act.edit')}</span>
+          ${s.state==='moved' ? '' : `<span class="btn-link" onclick="toast(t('msg.na'))">${t('act.reauth')}</span>`}
+          ${s.state==='moved' ? '' : `<span class="btn-link" onclick="openMigrate(${gi})">${t('btn.migrate')}</span>`}
+          <span class="btn-link" onclick="openLog(${gi})">${t('act.log')}</span>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('shop-total').textContent = t('pg.total').replace('{n}', rows.length);
+  countSel();
+}
+function toggleAll(cb){ document.querySelectorAll('.sel-row').forEach(x=>x.checked=cb.checked); countSel(); }
+function countSel(){
+  const n = document.querySelectorAll('.sel-row:checked').length;
+  const el = document.getElementById('sel-n'); if(el) el.textContent = n;
+}
+function stateTag(st){
+  const m = { on:{k:'ss.on',cls:'tag-success'}, off:{k:'ss.off',cls:'tag-default'},
+              moving:{k:'ss.moving',cls:'tag-warning'}, moved:{k:'ss.moved',cls:'tag-info'}
+            }[st] || {k:'ss.off',cls:'tag-default'};
+  return `<span class="tag ${m.cls}">${t(m.k)}</span>`;
+}
+function batchMigrate(){
+  const picked = [...document.querySelectorAll('.sel-row:checked')];
+  if(!picked.length) return toast(t('msg.pickone'));
+  if(picked.length > 1)  return toast(t('msg.pickonly'));
+  openMigrate(+picked[0].dataset.i);
+}
+
+/* ══════════ 向导 ══════════ */
+function openMigrate(i){
+  const s = SHOPS[i];
+  if(s.auth === 'expired'){ CUR = i; return openModal('m-block'); }
+  /* 店铺已处于「转移中」= 之前已停止同步，进入向导时还原开关状态 */
+  const on = s.state === 'moving';
+  CUR = i; STEP = 1; STOPPED = on; CUTAT = on ? '2026-09-12 10:24' : ''; TARGET = ''; FROMAC = ''; TOAC = '';
+  BIZ.forEach((b,i)=>b.n = BIZ_DEF[i]);   /* 每次重新进入都恢复演示数据 */
+  const ac = document.getElementById('mg-ac'), pwd = document.getElementById('mg-pwd');
+  if(ac) ac.value = ''; if(pwd) pwd.value = '';
+  go('migrate');
+}
+function gotoStep(n){ STEP = n; renderMigrate(); window.scrollTo(0,0); }
+function renderMigrate(){
+  const s = SHOPS[CUR]; if(!s) return;
+  document.getElementById('mg-shop').textContent = tv(s.name);
+  document.getElementById('mg-meta').innerHTML =
+    `<span>${t('col.platshop')}　<b>${s.pshop}</b></span>`;
+
+  /* 步骤条：箭头分段，不带编号（编号归竖向子步骤） */
+  const steps = ['mg.step1','mg.step2','mg.step3'];
+  document.getElementById('mg-steps').innerHTML = steps.map((k,i)=>{
+    const n = i+1;
+    const st = STEP>n ? 'chev-done' : STEP===n ? 'chev-on' : '';
+    return `<div class="chev-s ${st}">${t(k)}</div>`;
+  }).join('');
+
+  document.getElementById('mg-s1').hidden = STEP!==1;
+  document.getElementById('mg-s2').hidden = STEP!==2;
+  document.getElementById('mg-s3').hidden = STEP!==3;
+
+  /* ── Step 1 内的两个子步骤 ── */
+  /* 子步骤 ① 停止订单流入：完成后收起，只留一行摘要 */
+  const s1num  = document.getElementById('sub1-num');
+  const s1tag  = document.getElementById('sub1-tag');
+  const s1sum  = document.getElementById('sub1-sum');
+  const s1body = document.getElementById('sub1-body');
+  /* 编号只在竖向子步骤出现；横向步骤条已改为无编号箭头分段 */
+  s1num.className = 'substep-n ' + (STOPPED ? 'substep-n-done' : 'substep-n-on');
+  s1num.textContent = STOPPED ? '✓' : '1';
+  s1tag.innerHTML = STOPPED ? `<span class="chip chip-ok">${t('sub.done')}</span>` : '';
+  s1sum.textContent = STOPPED ? fmt('sub1.doneat',{at:date(CUTAT)}) : t('sub1.desc');
+  /* 开关需保持可切换，子步骤①不折叠 */
+  s1body.hidden = false;
+
+  /* 开关语义已反转：开 = 已停止同步，关 = 未停止（默认） */
+  const sw = document.getElementById('sw-sync');
+  sw.className = 'swx ' + (STOPPED ? 'swx-on' : 'swx-off') + (STEP===3 ? ' swx-lock' : '');
+
+  /* 子步骤 ② 店铺进行中业务：① 未完成前锁定 */
+  const s2num  = document.getElementById('sub2-num');
+  const s2tag  = document.getElementById('sub2-tag');
+  const s2sum  = document.getElementById('sub2-sum');
+  const s2body = document.getElementById('sub2-body');
+  const s2wrap = document.getElementById('sub2');
+  const blocked = bizBlockedCount();
+  s2wrap.className = 'substep';
+  s2num.className = 'substep-n ' + (blocked>0 ? 'substep-n-on' : 'substep-n-done');
+  s2num.textContent = blocked===0 ? '✓' : '2';
+  s2tag.innerHTML = blocked>0 ? `<span class="chip chip-block">${t('sub.needact')}</span>`
+                              : `<span class="chip chip-ok">${t('sub.confirmed')}</span>`;
+  s2sum.textContent = blocked>0 ? fmt('sub2.blocked',{n:blocked}) : t('sub2.ok');
+  s2body.hidden = false;
+  renderBiz();
+
+  const b1 = document.getElementById('btn-next1');
+  if(!STOPPED){      b1.className='btn-dis';     b1.onclick=()=>toast(t('msg.needstop')); }
+  else if(blocked>0){b1.className='btn-dis';     b1.onclick=()=>toast(t('msg.blocked')); }
+  else {             b1.className='btn-primary'; b1.onclick=()=>gotoStep(2); }
+
+  /* Step 3 · 完成 */
+  document.getElementById('mg-s3-sub').textContent = fmt('mg.s3.sub',{shop:tv(s.name), to:acc(TOAC)});
+  /* 过渡期提示：发货期限与自动停用是两个不同的天数 */
+  document.getElementById('s3-note-t').textContent  = fmt('s3.note.t',{d:SHIP_DAYS});
+  document.getElementById('s3-note-k1').textContent = fmt('s3.note.k1',{d:SHIP_DAYS});
+  document.getElementById('s3-note-v1').textContent = t('s3.note.v1');
+  document.getElementById('s3-note-k2').textContent = fmt('s3.note.k2',{d:DISABLE_DAYS});
+  document.getElementById('s3-note-v2').textContent = t('s3.note.v2');
+}
+
+/* ── 操作日志（弹窗）── */
+function openLog(i){ LOGSHOP = i; renderLog(); openModal('m-log'); }
+function renderLog(){
+  const tb = document.getElementById('tb-log'); if(!tb) return;
+  const rows = LOGSHOP < 0 ? LOGS : LOGS.filter(l=>l.shop===LOGSHOP);
+  tb.innerHTML = rows.length ? rows.map(l=>{
+    const s = SHOPS[l.shop];
+    /* 操作明细：店铺名称 + 站点，转移类补充「原账号 → 新账号」 */
+    let detail = `${t('lg.d.shop')}：${tv(s.name)}，${t('lg.d.site')}：${t('site.br')}`;
+    if(l.type==='move' && l.p) detail += `，${acc(l.p.from)} → ${acc(l.p.to)}`;
+    return `<tr>
+      <td class="tabular-nums whitespace-nowrap">${date(l.at)}</td>
+      <td class="whitespace-nowrap">${l.user}</td>
+      <td class="whitespace-nowrap">${t('lg.mod')}</td>
+      <td class="whitespace-nowrap">${t(LOGTYPE[l.type].k)}</td>
+      <td class="leading-6">${detail}</td>
+      <td class="tabular-nums whitespace-nowrap">${l.ip || '- -'}</td>
+    </tr>`;
+  }).join('')
+  : `<tr><td colspan="6"><div class="py-16 text-center text-ink-400"><div class="text-4xl mb-3 opacity-30">▤</div><div class="text-sm">${t('log.empty')}</div></div></td></tr>`;
+  document.getElementById('log-total').textContent = t('pg.total').replace('{n}', rows.length);
+}
+
+/* ── 进行中业务清单 ── */
+function bizBlockedCount(){
+  return BIZ.filter(b=>b.type==='block').reduce((s,b)=>s+b.n, 0);
+}
+function renderBiz(){
+  const box = document.getElementById('biz-list'); if(!box) return;
+  box.innerHTML = BIZ.map((b,i)=>{
+    const isBlock = b.type==='block';
+    const todo    = isBlock && b.n>0;
+    const cleared = isBlock && b.n===0;
+    /* 说明行图标：需处理为红色实心「!」，其余为灰色描边「!」，完成后变绿勾 */
+    const ico = cleared ? `<span class="bizrow-i i-done" title="${t('ic.done')}">✓</span>`
+              : todo    ? `<span class="bizrow-i i-act" title="${t('ic.act')}">!</span>`
+                        : `<span class="bizrow-i">!</span>`;
+    /* 待处理标记本身就是跳转入口（可点击）；其余为静态盖章 */
+    const mark = todo
+      ? `<span class="mark-todo" role="button" tabindex="0" title="${t('mk.gotitle')}"
+             onclick="gotoOrders(${i})"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();gotoOrders(${i})}">${t('mk.todo')}</span>`
+      : cleared ? `<span class="stamp stamp-done">✓ ${t('mk.done')}</span>`
+                : `<span class="stamp stamp-none">${t('mk.none')}</span>`;
+    return `<div class="bizrow ${todo?'bizrow-act':cleared?'bizrow-ok':''}">
+      <div class="flex-1 min-w-0">
+        <div class="bizrow-t">${t(b.k)}</div>
+        <div class="bizrow-d">${ico}${cleared ? t('biz.blockdone') : t(b.d)}</div>
+      </div>
+      <div class="w-20 shrink-0 text-right">
+        <span class="bizrow-n ${cleared?'text-ink-300':''}">${b.n}</span><span class="bizrow-u">${t('biz.unit')}</span>
+      </div>
+      <div class="w-32 shrink-0 text-right">${mark}</div>
+    </div>`;
+  }).join('');
+}
+function clearArrange(i){ BIZ[i].n = 0; renderMigrate(); toast(t('msg.arranged')); }
+
+/* ── 订单管理：从「去处理」跳入，处理完返回转移流程 ── */
+let ORDBIZ = -1;   /* 当前在处理哪一类 */
+function gotoOrders(i){ ORDBIZ = i; ORDTAB = 0; go('orders'); }
+function finishOrders(){
+  if(ORDBIZ >= 0){ BIZ[ORDBIZ].n = 0; ORDBIZ = -1; }
+  go('migrate'); toast(t('msg.arranged'));
+}
+/* 左侧订单状态导航（照搬真实系统） */
+const ORDNAV = [
+  {k:'on.all',n:882},{k:'on.todo',n:49},{k:'on.inv',n:42},{k:'on.arr',n:1},
+  {k:'on.ship',n:71},{k:'on.pick',n:2},{k:'on.shipped',n:68},{k:'on.cancel',n:255},
+  {k:'on.hold',n:383},{k:'on.unpaid',n:0},{k:'on.abn',n:1},{k:'on.after',n:10}
+];
+/* 每种业务对应的左侧高亮项、子页签、工具栏按钮 */
+const ORDCFG = {
+  'biz.invoice':{ nav:'on.inv',
+    tabs:[['ot.inv',null],['ot.inving',0],['ot.invfail',16],['ot.uping',0],['ot.upfail',25]],
+    btns:['btn.makeinv','btn.batch'] },
+  'biz.arrange':{ nav:'on.arr',
+    tabs:[['ot.get',null],['ot.getting',0],['ot.getfail',1]],
+    btns:['btn.applyno','btn.batch'] }
+};
+let ORDTAB = 0;
+
+function renderOrders(){
+  const body = document.getElementById('ord-body'); if(!body) return;
+  const b   = ORDBIZ >= 0 ? BIZ[ORDBIZ] : BIZ[2];
+  const cfg = ORDCFG[b.k] || ORDCFG['biz.invoice'];
+  const n   = b.n;
+
+  /* 左侧导航 */
+  document.getElementById('ordnav').innerHTML = ORDNAV.map(o=>{
+    const on = o.k === cfg.nav;
+    const cnt = on ? n : o.n;
+    return `<div class="plat ${on?'plat-on':''}" onclick="${on?'':`toast(t('msg.na'))`}">
+      <span>${t(o.k)}</span><span class="tabular-nums ${on?'':'text-ink-400'}">${cnt}</span></div>`;
+  }).join('');
+
+  /* 子页签 */
+  document.getElementById('ord-subtabs').innerHTML = cfg.tabs.map(([k,c],i)=>
+    `<div class="tab ${ORDTAB===i?'tab-on':''} h-11 flex items-center"
+       onclick="ORDTAB=${i};renderOrders()">${t(k)} (${c===null?n:c})</div>`).join('');
+
+  /* 工具栏 */
+  document.getElementById('ord-toolbar').innerHTML =
+    `<span class="text-ink-600 text-[13px]">${t('auth.selected')}：<span class="tabular-nums">0</span></span>` +
+    cfg.btns.map((k,i)=>`<button class="${i===0?'btn-primary':'btn'} ml-1" onclick="toast(t('msg.na'))">${t(k)}</button>`).join('') +
+    `<button class="btn ml-auto" onclick="toast(t('msg.na'))">⭱ ${t('btn.export')}</button>` +
+    `<button class="btn-primary ml-2" onclick="finishOrders()">${t('btn.finishorders')}</button>`;
+
+  /* 列表 */
+  const shown = ORDTAB===0 ? n : 0;
+  const cols = [40,300,110,190,175,200,90,175,95];
+  const head = ['','col.goods','col.amount','col.platinfo','col.buyerinfo','col.loginfo','col.status2','col.time','col.action']
+    .map((k,i)=>`<div style="width:${cols[i]}px">${i===0?'<input type="checkbox" class="accent-primary-500">':t(k)}</div>`).join('');
+  body.innerHTML = `<div style="min-width:1375px">
+    <div class="ordhead">${head}</div>` +
+    (shown ? Array.from({length:Math.min(shown,5)},(_,i)=>ordCard(b,i,cols)).join('')
+           : `<div class="ordempty"><div class="ordempty-ico">🗒</div><div class="text-sm">${t('ord.empty')}</div></div>`) +
+    `</div>`;
+  document.getElementById('ord-total').textContent = t('pg.total').replace('{n}', shown);
+
+  const set=(id,key,arr)=>{const e=document.getElementById(id); if(e) e.innerHTML=
+    `<option>${t(key)}</option>`+arr.map(x=>`<option>${x}</option>`).join('');};
+  set('o-plat','f.allplat', PLATFORMS.map(p=>p.name));
+  set('o-shop','f.logshop', SHOPS.map(s=>tv(s.name)));
+  set('o-pstatus','f.pstatus', [t('ps.topay'),t('ps.paid'),t('ps.toship')]);
+  set('o-wh','f.allwh', [tv({zh:'damon巴西本地仓',pt:'damon CD Brasil'})]);
+}
+
+/* 单张订单卡片 */
+function ordCard(b, i, cols){
+  const D = [
+    {no:'PT13800226061503G', pno:'PO-029-16062872510070400', sku:'eeeee', spec:{zh:'黄色',pt:'Amarelo'},
+     unit:10.00, amt:27.77, qty:1, buyer:'ROSANA First Name', city:'Churrasco / Red',
+     ct:'2025-08-13 12:08:20', err:true},
+    {no:'PT13800226061498K', pno:'PO-029-16062872510069155', sku:'717001-s', spec:{zh:'无味 / 盒装',pt:'Sem sabor, Caixa'},
+     unit:15.50, amt:31.00, qty:2, buyer:'Larissa Martins', city:'São Paulo / Salto',
+     ct:'2025-08-12 09:41:03', err:false},
+    {no:'PT13800226061471B', pno:'PO-029-16062872510066021', sku:'662140-b', spec:{zh:'蓝色 / 中号',pt:'Azul, M'},
+     unit:64.90, amt:64.90, qty:1, buyer:'Rafael Souza', city:'Paraná / Curitiba',
+     ct:'2025-08-11 17:22:48', err:false},
+    {no:'PT13800226061455A', pno:'PO-029-16062872510063877', sku:'880213-k', spec:{zh:'原味 / 12入',pt:'Natural, 12un'},
+     unit:42.90, amt:128.70, qty:3, buyer:'Camila Ribeiro', city:'Bahia / Salvador',
+     ct:'2025-08-10 11:05:12', err:false},
+    {no:'PT13800226061432F', pno:'PO-029-16062872510061204', sku:'554120-g', spec:{zh:'绿色 / 大号',pt:'Verde, G'},
+     unit:47.50, amt:47.50, qty:1, buyer:'Bruno Alves', city:'Minas / Extrema',
+     ct:'2025-08-09 20:14:37', err:false}
+  ][i];
+  const st = b.k==='biz.invoice' ? t('biz.invoice') : t('biz.arrange');
+  const alert = D.err ? `<div class="ordcard-alert">
+      <div><span class="dot">●</span>${t('err.inv')}</div>
+      <div><span class="dot">●</span>${t('err.ship')}</div></div>` : '';
+  const c = k=>`style="width:${cols[k]}px"`;
+  return `<div class="ordcard">
+    <div class="ordcard-h">
+      <span><span class="lb">${t('col.orderno')}：</span><span class="btn-link">${D.no}</span></span>
+      <span><span class="lb">${t('col.platorder')}：</span>${D.pno}</span>
+      <span><span class="lb">${t('col.buyerlog')}：</span>--</span>
+    </div>
+    ${alert}
+    <div class="ordcard-b">
+      <div ${c(0)}><input type="checkbox" class="accent-primary-500"></div>
+      <div ${c(1)}><div class="flex gap-3">
+        <div class="ordthumb">📦</div>
+        <div class="min-w-0">
+          <div><span class="text-ink-400">SKU：</span>${D.sku}</div>
+          <div><span class="text-ink-400">${t('lb.spec')}：</span><span class="text-warning-700">${tv(D.spec)}</span></div>
+          <div>BRL${D.unit.toFixed(2)} &nbsp;x${D.qty}</div>
+        </div></div></div>
+      <div ${c(2)} class="tabular-nums">BRL${D.amt.toFixed(2)}</div>
+      <div ${c(3)}>
+        <div><span class="text-ink-400">${t('lb.plat')}：</span>Temu</div>
+        <div><span class="text-ink-400">${t('lb.shop')}：</span>temu测试店铺</div>
+        <div class="mt-1"><span class="tag tag-warning">${t('ps.toship')}</span></div></div>
+      <div ${c(4)}>
+        <div><span class="text-ink-400">${t('lb.recv')}：</span>${D.buyer}</div>
+        <div><span class="text-ink-400">${t('lb.country')}：</span>BR</div>
+        <div><span class="text-ink-400">${t('lb.city')}：</span>${D.city}</div></div>
+      <div ${c(5)}>
+        <div><span class="text-ink-400">${t('lb.wh')}：</span>damon${t('lb.whbr')}</div>
+        <div><span class="text-ink-400">${t('lb.logi')}：</span>J&amp;T express</div>
+        <div class="text-ink-400">${t('lb.pickup')}</div></div>
+      <div ${c(6)}><span class="tag tag-warning">${st}</span></div>
+      <div ${c(7)} class="tabular-nums text-[12px]">
+        <div><span class="text-ink-400">${t('lb.order')}：</span>${D.ct}</div>
+        <div><span class="text-ink-400">${t('lb.pay')}：</span>${D.ct}</div></div>
+      <div ${c(8)}><div class="flex gap-1">
+        <span class="btn-icon" onclick="toast(t('msg.na'))">👁</span>
+        <span class="btn-icon" onclick="toast(t('msg.na'))">🧾</span>
+        <span class="btn-icon" onclick="toast(t('msg.na'))">⋯</span>
+      </div></div>
+    </div>
+    <div class="ordcard-f">
+      <span><span class="lb">${t('lb.csnote')}：</span>-- ✎</span>
+      <span><span class="lb">${t('lb.buyernote')}：</span>--</span>
+    </div>
+  </div>`;
+}
+
+/* 停止拉新单 */
+/* 开关可双向切换：每次切换都要二次确认；验证新账号成功后锁定 */
+function askStop(){
+  if(STEP === 3) return toast(t('msg.synclocked'));   /* 转移完成后不可再切换 */
+  const s = SHOPS[CUR];
+  const key = STOPPED ? 'dlg.resume.b1' : 'dlg.stop.b1';
+  document.getElementById('dlg-stop-body').innerHTML =
+    `<div>${fmt(key,{shop:'<b>'+tv(s.name)+'</b>'})}</div>`;
+  document.getElementById('dlg-stop-ok').textContent = t(STOPPED ? 'btn.confirmresume' : 'btn.confirmstop');
+  openModal('m-stop');
+}
+function doToggleSync(){ STOPPED ? doResume() : doStop(); }
+function doStop(){
+  STOPPED = true; CUTAT = nowStr();
+  SHOPS[CUR].state = 'moving';   /* 停止同步即进入「转移中」 */
+  LOGS.unshift({at:CUTAT+':00', type:'stop', shop:CUR, user:'oms_001', ip:'10.42.2.12'});
+  closeModal('m-stop'); renderAll(); toast(t('msg.stopped'));
+}
+function doResume(){
+  STOPPED = false; CUTAT = '';
+  SHOPS[CUR].state = 'on';       /* 恢复同步 = 放弃本次转移，回到「已启用」 */
+  LOGS.unshift({at:nowStr()+':00', type:'resume', shop:CUR, user:'oms_001', ip:'10.42.2.12'});
+  closeModal('m-stop'); renderAll(); toast(t('msg.resumed'));
+}
+/* 确认转移 */
+function askSwitch(){
+  const ac  = (document.getElementById('mg-ac').value  || '').trim();
+  const pwd = (document.getElementById('mg-pwd').value || '').trim();
+  if(!ac)  return toast(t('msg.needac'));
+  if(!pwd) return toast(t('msg.needpwd'));
+  TARGET = ac;
+  const s = SHOPS[CUR];
+  document.getElementById('dlg-sw-body').innerHTML =
+    `<div>${fmt('dlg.sw.b1',{shop:'<b>'+tv(s.name)+'</b>', from:'<b>'+acc(s.owner)+'</b>', to:'<b>'+ac+'</b>'})}</div>
+     <div class="mt-2 text-ink-600">${t('dlg.sw.b2')}</div>
+     <div class="mt-2 text-danger-700">${t('dlg.sw.b3')}</div>`;
+  openModal('m-switch');
+}
+function doSwitch(){
+  const s = SHOPS[CUR];
+  FROMAC = s.owner; TOAC = TARGET;
+  s.owner = TARGET; s.state = 'moved'; s.mvAt = nowStr();
+  LOGS.unshift({at:nowStr()+':00', type:'move', shop:CUR, user:'oms_001', ip:'10.42.2.12',
+                p:{from:FROMAC, to:TOAC}});
+  closeModal('m-switch'); gotoStep(3); toast(t('msg.moved'));
+}
+
+/* ══════════ 迁移历史 ══════════ */
+function renderHistory(){
+  const s = SHOPS[CUR] || SHOPS[0];
+  document.getElementById('his-shop').textContent = tv(s.name);
+  document.getElementById('his-list').innerHTML =
+    `<div class="mb-5 text-[13px] text-ink-400">${t('his.tip')}</div>` +
+    HISTORY.map((h,i)=>{
+      const badge = h.state==='current'
+        ? `<span class="tag tag-info">${t('his.current')}</span>` : '';
+      return `<div class="relative pl-7 ${i===HISTORY.length-1?'pb-1':'pb-7'} ${i===HISTORY.length-1?'':'border-l'} border-line ml-1">
+        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${h.state==='current'?'bg-primary-500':'bg-edge'}"></span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-medium">${acc(h.from)}</span>${badge}
+          <span class="text-[13px] text-ink-400 tabular-nums">${date(h.start)} — ${h.end?date(h.end):t('his.now')}</span>
+        </div>
+        <div class="mt-2.5 grid grid-cols-3 gap-3 max-w-[560px]">
+          <div class="stat"><div class="text-ink-400 text-[12px]">${t('his.orders')}</div><div class="mt-0.5 font-semibold tabular-nums">${h.orders?h.orders.toLocaleString():'—'}</div></div>
+          <div class="stat"><div class="text-ink-400 text-[12px]">${t('his.gmv')}</div><div class="mt-0.5 font-semibold tabular-nums">${h.gmv?money(h.gmv):'—'}</div></div>
+          <div class="stat"><div class="text-ink-400 text-[12px]">${t('his.bill')}</div><div class="mt-0.5 font-medium ${h.bill==='settled'?'text-success-700':'text-warning-700'}">${t('his.'+h.bill)}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+/* ══════════ 已迁出订单 ══════════ */
+function renderMirror(){
+  document.getElementById('mirror-tabs').innerHTML =
+    [['mi.tab1',3],['mi.tab2',3]].map(([k,n],i)=>
+      `<div class="tab ${MTAB===i?'tab-on':''} h-11 flex items-center" onclick="MTAB=${i};renderMirror()">${t(k)} (${n})</div>`).join('');
+  const rows = MIRROR.filter(r => MTAB===0 ? r.st==='processing' : r.st!=='processing');
+  document.getElementById('tb-mirror').innerHTML = rows.map(r=>`
+    <tr>
+      <td class="font-medium whitespace-nowrap">${r.no}</td>
+      <td class="text-ink-600 max-w-[190px] whitespace-normal break-all">${r.pno}</td>
+      <td class="leading-6 whitespace-nowrap"><span>${r.sku}</span><br><span class="text-ink-400 text-[12px]">${tv(r.spec)} × ${r.qty}</span></td>
+      <td class="text-right tabular-nums whitespace-nowrap">${money(r.amt)}</td>
+      <td class="whitespace-nowrap">${r.buyer}</td>
+      <td class="whitespace-nowrap">${acc('AC1')}</td>
+      <td><span class="tag ${MSTATUS[r.st].cls}">${t(MSTATUS[r.st].k)}</span></td>
+      <td class="tabular-nums whitespace-nowrap">${date(r.ct)}</td>
+      <td>${ r.st==='processing'
+        ? `<div class="flex gap-2"><span class="btn-link" onclick="markMirror('${r.no}','shipped')">${t('btn.markship')}</span>
+           <span class="btn-link" onclick="markMirror('${r.no}','cancelled')">${t('btn.markcancel')}</span></div>`
+        : `<span class="text-ink-300">—</span>` }</td>
+    </tr>`).join('');
+  document.getElementById('mirror-total').textContent = t('pg.total').replace('{n}', rows.length);
+  const fill = (id,key,arr) => { const e=document.getElementById(id); if(e) e.innerHTML =
+    `<option>${t(key)}</option>` + arr.map(x=>`<option>${x}</option>`).join(''); };
+  fill('f-mshop','f.mshop', SHOPS.map(s=>tv(s.name)));
+  fill('f-mstatus','f.mstatus', Object.values(MSTATUS).map(m=>t(m.k)));
+}
+function markMirror(no, st){
+  const r = MIRROR.find(x=>x.no===no); if(r) r.st = st;
+  renderMirror(); toast(t('msg.marked'));
+}
+
+/* ══════════ 通用 ══════════ */
+function fillSelects(){
+  const set = (id,key,arr) => { const e=document.getElementById(id); if(e) e.innerHTML =
+    `<option>${t(key)}</option>` + arr.map(x=>`<option>${x}</option>`).join(''); };
+  set('f-site','f.site',[t('site.br')]);
+  set('f-auth','f.authst', Object.values(AUTHST).map(a=>t(a.k)));
+  set('f-state','f.state',[t('ss.on'), t('ss.off'), t('ss.moving'), t('ss.moved')]);
+  document.querySelectorAll('[data-i18n-opt]').forEach(o => o.textContent = t(o.dataset.i18nOpt));
+}
+function renderAll(){ renderNav(); renderTabs(); renderPlat(); renderShops(); renderMigrate(); renderHistory(); renderMirror(); renderLog(); renderOrders(); }
+function applyI18n(){
+  document.documentElement.lang = LANG==='pt' ? 'pt-BR' : 'zh-CN';
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  document.getElementById('lang-cur').textContent = LANG==='pt' ? 'Português' : '简体中文';
+  fillSelects(); renderAll();
+  /* 弹窗正文是拼出来的，语言切换时要重建，否则留在旧语言 */
+  const open = id => !document.getElementById(id).classList.contains('hidden');
+  if(open('m-stop'))   askStop();
+  if(open('m-switch')) askSwitch();
+}
+function setLang(l){ LANG=l; localStorage.setItem('proto-lang',l); document.getElementById('langmenu').classList.add('hidden'); applyI18n(); }
+function toggleLang(e){ e.stopPropagation(); document.getElementById('langmenu').classList.toggle('hidden'); }
+document.addEventListener('click', () => document.getElementById('langmenu').classList.add('hidden'));
+const openModal  = id => document.getElementById(id).classList.remove('hidden');
+const closeModal = id => document.getElementById(id).classList.add('hidden');
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'bg-white shadow-pop rounded px-4 py-2.5 text-sm flex items-center gap-2 transition-opacity';
+  el.innerHTML = `<span class="text-success-500">✓</span>${msg}`;
+  document.getElementById('toast-box').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0'; setTimeout(()=>el.remove(),300)}, 1800);
+}
+applyI18n(); go('home');
+</script>
+</body>
+</html>
